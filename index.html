@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE ROOM NODE — Spatial Compute Viability Instrument</title>
+
+  <!-- Typography: Plus Jakarta Sans (editorial headings & UI) + Inter (body & tabular numerals) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            body: ['Inter', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#F7F6F2',
+            ivory: '#FFFFFF',
+            stoneSoft: '#F1EFEA',
+            hairline: '#E5E2DA',
+            charcoal: '#232624',
+            mutedStone: '#6B6E6A',
+            pewter: '#8F938E',
+            sage: '#2E7D67',
+            sageWash: '#EAF4F0',
+            slateBlue: '#3B6E8C',
+            slateWash: '#EBF2F6',
+            ochre: '#B87924',
+            ochreWash: '#FBF3E6',
+            terracotta: '#C25448',
+            terracottaWash: '#FAEDEB',
+            plum: '#6D6898',
+            plumWash: '#F1F0F7',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #F7F6F2;
+      color: #232624;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.015em;
+    }
+
+    .instrument-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E2DA;
+      box-shadow: 0 2px 14px rgba(35, 38, 36, 0.035);
+    }
+
+    input[type="range"].precision-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #E5E2DA;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].precision-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2px solid #3B6E8C;
+      box-shadow: 0 2px 6px rgba(35, 38, 36, 0.14);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    input[type="range"].precision-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      border-color: #2E7D67;
+    }
+
+    input[type="range"].precision-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2px solid #3B6E8C;
+      box-shadow: 0 2px 6px rgba(35, 38, 36, 0.14);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .drawer-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-scroll::-webkit-scrollbar-track {
+      background: #F7F6F2;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: #D7D3C8;
+      border-radius: 999px;
+    }
+
+    .seg-btn {
+      transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.42; }
+    }
+    .breach-dot {
+      animation: gentlePulse 2s ease-in-out infinite;
+    }
+
+    #lever-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      max-width: 292px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: #232624;
+      color: #F7F6F2;
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.48;
+      font-weight: 400;
+      letter-spacing: -0.005em;
+      box-shadow: 0 10px 28px rgba(35, 38, 36, 0.16), 0 2px 6px rgba(35, 38, 36, 0.08);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 60;
+      will-change: opacity, transform;
+    }
+
+    #lever-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #lever-tooltip-arrow {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background-color: #232624;
+      transform: translateX(-50%) rotate(45deg);
+      bottom: -4px;
+      left: 50%;
+    }
+
+    #lever-tooltip.is-flipped #lever-tooltip-arrow {
+      bottom: auto;
+      top: -4px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-alabaster text-charcoal selection:bg-sage/15 selection:text-sage">
+  <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 flex flex-col gap-5">
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP HEADER BAR & PROGRESSIVE DISCLOSURE DEPTH SWITCH               -->
+    <!-- ===================================================================== -->
+    <header class="flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="header-status-dot" class="w-2.5 h-2.5 rounded-full bg-sage transition-all duration-300"></div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+            <h1 class="text-sm sm:text-base font-semibold tracking-[0.12em] uppercase text-charcoal">
+              THE ROOM NODE
+            </h1>
+            <span class="text-xs text-mutedStone tracking-wide">
+              Silent &lt;40W Room Brain for Spatial Wearables &amp; Household Robotics
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Progressive Disclosure Mode Switch -->
+          <div class="inline-flex items-center p-1 rounded-full bg-ivory border border-hairline shadow-[0_1px_4px_rgba(35,38,36,0.03)]" role="group" aria-label="Detail Level">
+            <button id="mode-overview" type="button" class="seg-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+              Overview
+            </button>
+            <button id="mode-engineering" type="button" class="seg-btn px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer">
+              Engineering Specs
+            </button>
+          </div>
+
+          <button
+            id="open-drawer-btn"
+            type="button"
+            class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ivory hover:bg-stoneSoft border border-hairline text-xs font-medium text-charcoal shadow-[0_1px_4px_rgba(35,38,36,0.03)] transition-all duration-200 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-mutedStone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+            </svg>
+            <span>Inspect Physics &amp; Equations</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Plain-English Core Idea Strip -->
+      <div class="rounded-xl px-4 py-2.5 bg-ivory/85 border border-hairline flex items-center justify-between gap-3 text-xs text-mutedStone leading-relaxed">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-slateBlue shrink-0"></span>
+          <p class="font-body">
+            <strong class="font-semibold text-charcoal">The Core Trade-Off:</strong> Offloading heavy spatial compute from wearables and household robotics to a silent &lt;40 W room node eliminates lag, device weight, and bulky face-mounted batteries.
+          </p>
+        </div>
+        <span id="overview-hint" class="hidden sm:inline shrink-0 text-[11px] text-pewter">
+          Showing plain-English view
+        </span>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. REALITY PRESETS BAR (3 NEAR-TERM SCENARIOS)                        -->
+    <!-- ===================================================================== -->
+    <section aria-label="Reality Presets" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <button type="button" data-preset="room_ideal" class="preset-card text-left rounded-2xl px-4 py-3 border border-hairline bg-ivory hover:bg-stoneSoft/70 transition-all duration-200 cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-charcoal">2026 Room Node Ideal</span>
+          <span class="w-2 h-2 rounded-full bg-sage shrink-0"></span>
+        </div>
+        <p class="text-[11.5px] text-mutedStone mt-1 leading-relaxed font-body">4K/90Hz &middot; Silent room chip &middot; &lt;10 ms latency &middot; 28 g featherlight eyewear</p>
+      </button>
+
+      <button type="button" data-preset="cloud_offload" class="preset-card text-left rounded-2xl px-4 py-3 border border-hairline bg-ivory hover:bg-stoneSoft/70 transition-all duration-200 cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-charcoal">Cloud Offload (500 km)</span>
+          <span class="w-2 h-2 rounded-full bg-ochre shrink-0"></span>
+        </div>
+        <p class="text-[11.5px] text-mutedStone mt-1 leading-relaxed font-body">4K/90Hz &middot; +16 ms fiber delay breaks 20 ms limit &amp; forces onboard reprojection</p>
+      </button>
+
+      <button type="button" data-preset="gpu_box" class="preset-card text-left rounded-2xl px-4 py-3 border border-hairline bg-ivory hover:bg-stoneSoft/70 transition-all duration-200 cursor-pointer">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-charcoal">Conventional GPU Box</span>
+          <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
+        </div>
+        <p class="text-[11.5px] text-mutedStone mt-1 leading-relaxed font-body">8K/120Hz &middot; Standard GPU &middot; Overheats (&gt;40 W) &amp; requires loud fans</p>
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. LIVE SYNTHESIS / VERDICT BANNER                                    -->
+    <!-- ===================================================================== -->
+    <section id="verdict-strip" class="instrument-card rounded-2xl px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 transition-all duration-300">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 min-w-0">
+        <span
+          id="verdict-badge"
+          class="inline-flex items-center gap-2 self-start sm:self-auto shrink-0 px-3 py-1 rounded-full text-xs font-semibold tracking-[0.06em] uppercase border transition-colors duration-300"
+        >
+          <span id="verdict-badge-dot" class="w-1.5 h-1.5 rounded-full"></span>
+          <span id="verdict-badge-text">VIABLE</span>
+        </span>
+        <p id="verdict-sentence" class="text-sm sm:text-[15px] text-charcoal font-normal leading-snug font-body">
+          All limits hold: the quiet room box stays cool and silent, response feels instant, and lightweight glasses stay comfortable on your face.
+        </p>
+      </div>
+
+      <button
+        id="solve-bottleneck-btn"
+        type="button"
+        class="hidden shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-charcoal text-ivory hover:bg-sage transition-all duration-200 cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1m-6.6 6.6-2.1 2.1m0-10.8 2.1 2.1m6.6 6.6 2.1 2.1"/>
+        </svg>
+        <span>Solve Bottleneck</span>
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MAIN INTERACTIVE LIVING PHYSICS CANVAS CARD                        -->
+    <!-- ===================================================================== -->
+    <section class="instrument-card rounded-[20px] overflow-hidden flex flex-col">
+      <!-- Top Bar Inside Card -->
+      <div class="px-4 sm:px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-ivory">
+        <div class="flex items-center gap-2 text-xs font-medium tracking-[0.02em] text-mutedStone">
+          <span id="canvas-view-title">Live Room-to-Glasses View</span>
+          <span id="canvas-drift-sep" class="hidden text-hairline">&bull;</span>
+          <span id="canvas-drift-note" class="hidden text-ochre font-medium">Analog Drift Caution</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Location Toggle -->
+          <div class="inline-flex items-center p-1 rounded-xl bg-stoneSoft border border-hairline" role="group" aria-label="Compute Location">
+            <button id="toggle-room" type="button" class="seg-btn px-3 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer">
+              Room Box (4 m)
+            </button>
+            <button id="toggle-cloud" type="button" class="seg-btn px-3 py-1.5 rounded-lg text-[11px] font-medium cursor-pointer">
+              Cloud Server (500 km)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- High-DPI HTML5 Canvas -->
+      <div id="canvas-wrapper" class="relative w-full h-[300px] sm:h-[330px] md:h-[350px] bg-gradient-to-b from-[#FCFBF8] to-[#F6F4EE]">
+        <canvas id="physics-canvas" class="block w-full h-full"></canvas>
+      </div>
+
+      <!-- Bottom 3-Column Non-Overlapping Summary / Telemetry Footer -->
+      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-hairline border-t border-hairline bg-ivory">
+        <!-- CARD 01: ROOM BOX <-> CLOUD SERVER -->
+        <div class="px-5 sm:px-6 py-4 flex flex-col gap-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span id="card01-title" class="text-[11px] font-medium tracking-[0.02em] text-mutedStone truncate">01 &middot; Room Box</span>
+            <span id="card01-status" class="text-[11px] font-medium tabular-nums text-sage shrink-0">Silent &amp; Cool</span>
+          </div>
+          <div class="flex items-baseline gap-1.5 min-w-0 flex-nowrap whitespace-nowrap">
+            <span id="card01-primary" class="text-lg sm:text-[19px] font-semibold tabular-nums text-charcoal shrink-0">11 W</span>
+            <span id="card01-ceiling" class="text-xs tabular-nums text-mutedStone truncate">/ 40 W quiet limit</span>
+          </div>
+          <div class="pt-1.5 border-t border-hairline/70 flex items-center justify-between min-w-0">
+            <span id="card01-secondary" class="text-[11px] tabular-nums text-mutedStone truncate">Whisper-quiet (~19 dBA)</span>
+          </div>
+        </div>
+
+        <!-- CARD 02: AIR GAP & LINK -->
+        <div class="px-5 sm:px-6 py-4 flex flex-col gap-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span class="text-[11px] font-medium tracking-[0.02em] text-mutedStone truncate">02 &middot; Response Speed</span>
+            <span id="card02-status" class="text-[11px] font-medium tabular-nums text-slateBlue shrink-0">Instant Feel</span>
+          </div>
+          <div class="flex items-baseline gap-1.5 min-w-0 flex-nowrap whitespace-nowrap">
+            <span id="card02-primary" class="text-lg sm:text-[19px] font-semibold tabular-nums text-charcoal shrink-0">9.6 ms</span>
+            <span class="text-xs tabular-nums text-mutedStone truncate">/ 20 ms comfort limit</span>
+          </div>
+          <div class="pt-1.5 border-t border-hairline/70 flex items-center justify-between min-w-0">
+            <span id="card02-secondary" class="text-[11px] tabular-nums text-mutedStone truncate">4 m wireless room link</span>
+          </div>
+        </div>
+
+        <!-- CARD 03: GLASSES & COMFORT -->
+        <div class="px-5 sm:px-6 py-4 flex flex-col gap-2 min-w-0">
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <span class="text-[11px] font-medium tracking-[0.02em] text-mutedStone truncate">03 &middot; Glasses Comfort</span>
+            <span id="card03-status" class="text-[11px] font-medium tabular-nums text-sage shrink-0">Cool on Skin</span>
+          </div>
+          <div class="flex items-baseline gap-1.5 min-w-0 flex-nowrap whitespace-nowrap">
+            <span id="card03-primary" class="text-lg sm:text-[19px] font-semibold tabular-nums text-charcoal shrink-0">17 mW</span>
+            <span id="card03-ceiling" class="text-xs tabular-nums text-mutedStone truncate">/ 80 mW battery</span>
+          </div>
+          <div class="pt-1.5 border-t border-hairline/70 flex items-center justify-between min-w-0">
+            <span id="card03-secondary" class="text-[11px] tabular-nums text-mutedStone truncate">~28 g (like normal glasses)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. THREE CLEAN PRIMARY LEVERS                                         -->
+    <!-- ===================================================================== -->
+    <section aria-label="Primary Architectural Levers" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- LEVER 01: VISUAL DETAIL -->
+      <div class="instrument-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium tracking-[0.02em] text-mutedStone">1 &middot; Visual Detail</span>
+          <span id="lever-fidelity-meta" class="text-xs font-medium text-slateBlue tabular-nums whitespace-nowrap">Standard 3D</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-stoneSoft border border-hairline">
+          <button type="button" data-fidelity="4k" class="fidelity-btn seg-btn py-2 px-2 rounded-lg text-center cursor-pointer">
+            <div class="text-xs font-semibold">4K / 90Hz</div>
+            <div class="text-[10px] text-mutedStone mt-0.5">Near-Term</div>
+          </button>
+          <button type="button" data-fidelity="8k" class="fidelity-btn seg-btn py-2 px-2 rounded-lg text-center cursor-pointer">
+            <div class="text-xs font-semibold">8K / 120Hz</div>
+            <div class="text-[10px] text-mutedStone mt-0.5">Sharp 3D</div>
+          </button>
+          <button type="button" data-fidelity="16k" class="fidelity-btn seg-btn py-2 px-2 rounded-lg text-center cursor-pointer">
+            <div class="text-xs font-semibold">16K / 120Hz</div>
+            <div class="text-[10px] text-mutedStone mt-0.5">Retina-Grade</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- LEVER 02: AI CHIP ARCHITECTURE -->
+      <div class="instrument-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="lever-silicon-title" class="text-xs font-medium tracking-[0.02em] text-mutedStone">2 &middot; Room Chip</span>
+          <span id="lever-silicon-meta" class="text-xs font-medium text-sage tabular-nums whitespace-nowrap">Low-Heat AI</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-stoneSoft border border-hairline">
+          <button type="button" data-silicon="gpu" class="silicon-btn seg-btn py-2 px-1.5 rounded-lg text-center cursor-pointer">
+            <div class="text-[11px] font-semibold leading-tight">GPU</div>
+            <div class="text-[9.5px] text-mutedStone mt-0.5">Standard</div>
+          </button>
+          <button type="button" data-silicon="digital_cim" class="silicon-btn seg-btn py-2 px-1.5 rounded-lg text-center cursor-pointer">
+            <div class="text-[11px] font-semibold leading-tight">Digital CIM</div>
+            <div class="text-[9.5px] text-mutedStone mt-0.5">SRAM</div>
+          </button>
+          <button type="button" data-silicon="analog_cim" class="silicon-btn seg-btn py-2 px-1.5 rounded-lg text-center cursor-pointer">
+            <div class="text-[11px] font-semibold leading-tight">Analog CIM</div>
+            <div class="text-[9.5px] text-mutedStone mt-0.5">2026 Cap</div>
+          </button>
+          <button type="button" data-silicon="nvm_cim" class="silicon-btn seg-btn py-2 px-1.5 rounded-lg text-center cursor-pointer">
+            <div class="text-[11px] font-semibold leading-tight">NVM CIM</div>
+            <div class="text-[9.5px] text-mutedStone mt-0.5">Future</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- LEVER 03: GLASSES POWER & OPTICS -->
+      <div class="instrument-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium tracking-[0.02em] text-mutedStone">3 &middot; Glasses Power &amp; Display</span>
+          <span id="lever-head-meta" class="text-xs font-medium text-ochre tabular-nums whitespace-nowrap">80 mW battery</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stoneSoft border border-hairline">
+          <button type="button" data-head="micro_oled" class="head-btn seg-btn py-2 px-2 rounded-lg text-center cursor-pointer">
+            <div class="text-[11px] font-semibold leading-tight">Micro-OLED</div>
+            <div class="text-[9.5px] text-mutedStone mt-0.5">+ 1.5g Cell &middot; 42 g</div>
+          </button>
+          <button type="button" data-head="retinal_cell" class="head-btn seg-btn py-2 px-2 rounded-lg text-center cursor-pointer">
+            <div class="text-[11px] font-semibold leading-tight">Retinal Laser</div>
+            <div class="text-[9.5px] text-mutedStone mt-0.5">+ 0.6g Cell &middot; 28 g</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. FOUR PHYSICAL CEILINGS (SHOWN IN ENGINEERING SPECS VIEW) & PATH     -->
+    <!-- ===================================================================== -->
+    <section class="instrument-card rounded-2xl p-4 sm:px-6 sm:py-5 flex flex-col gap-4">
+      <div id="ceilings-grid" class="hidden grid-cols-2 lg:grid-cols-4 gap-3 pb-1">
+        <!-- Ceiling 1: Room Acoustic Ceiling OR Off-Site Rack -->
+        <div id="ceil-pill-node" class="rounded-xl px-4 py-3 bg-stoneSoft/60 border border-hairline flex items-center justify-between gap-2 transition-colors duration-300">
+          <div class="min-w-0">
+            <div id="ceil-label-node" class="text-[11px] font-medium text-mutedStone truncate">Room Acoustic Ceiling</div>
+            <div id="ceil-val-node" class="text-xs font-semibold text-charcoal mt-0.5 tabular-nums whitespace-nowrap">11.4 W &le; 40 W</div>
+          </div>
+          <span id="ceil-badge-node" class="text-[10.5px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0">PASS</span>
+        </div>
+
+        <!-- Ceiling 2: Motion-to-Photon Horizon -->
+        <div id="ceil-pill-latency" class="rounded-xl px-4 py-3 bg-stoneSoft/60 border border-hairline flex items-center justify-between gap-2 transition-colors duration-300">
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-mutedStone truncate">Motion-to-Photon Horizon</div>
+            <div id="ceil-val-latency" class="text-xs font-semibold text-charcoal mt-0.5 tabular-nums whitespace-nowrap">9.6 ms &le; 20 ms</div>
+          </div>
+          <span id="ceil-badge-latency" class="text-[10.5px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0">PASS</span>
+        </div>
+
+        <!-- Ceiling 3: Biological Thermal Ceiling -->
+        <div id="ceil-pill-thermal" class="rounded-xl px-4 py-3 bg-stoneSoft/60 border border-hairline flex items-center justify-between gap-2 transition-colors duration-300">
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-mutedStone truncate">Biological Ceiling</div>
+            <div id="ceil-val-thermal" class="text-xs font-semibold text-charcoal mt-0.5 tabular-nums whitespace-nowrap">17.4 mW &le; 190 mW</div>
+          </div>
+          <span id="ceil-badge-thermal" class="text-[10.5px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0">PASS</span>
+        </div>
+
+        <!-- Ceiling 4: Glasses Delivery Ceiling -->
+        <div id="ceil-pill-delivery" class="rounded-xl px-4 py-3 bg-stoneSoft/60 border border-hairline flex items-center justify-between gap-2 transition-colors duration-300">
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-mutedStone truncate">Delivery Ceiling</div>
+            <div id="ceil-val-delivery" class="text-xs font-semibold text-charcoal mt-0.5 tabular-nums whitespace-nowrap">17.4 mW &le; 80 mW</div>
+          </div>
+          <span id="ceil-badge-delivery" class="text-[10.5px] font-semibold tracking-wide px-2.5 py-0.5 rounded-full shrink-0">PASS</span>
+        </div>
+      </div>
+
+      <!-- Path-to-Viability Row -->
+      <div id="path-row" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span class="text-[11px] font-semibold tracking-[0.03em] text-mutedStone shrink-0 mt-0.5">What Needs to Change</span>
+          <div id="path-delta-list" class="text-xs sm:text-[13px] text-charcoal/90 leading-relaxed font-body">
+            Nothing—all limits hold. Room noise, latency, and eyewear warmth stay comfortably in bounds.
+          </div>
+        </div>
+
+        <button
+          id="apply-fix-btn"
+          type="button"
+          class="hidden shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-sageWash text-sage border border-sage/30 hover:bg-sage hover:text-ivory transition-all duration-200 cursor-pointer"
+        >
+          <span>Apply Nearest Viable Fix</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. SYSTEM-2 SLIDE-OVER DRAWER: "INSPECT PHYSICS & EQUATIONS"          -->
+  <!-- ===================================================================== -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-charcoal/25 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300 z-40"></div>
+
+  <aside
+    id="audit-drawer"
+    aria-label="Inspect Physics and Equations"
+    class="fixed top-0 right-0 h-full w-full max-w-[530px] bg-ivory border-l border-hairline shadow-[0_8px_40px_rgba(35,38,36,0.12)] transform translate-x-full transition-transform duration-300 ease-out z-50 flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 border-b border-hairline flex items-center justify-between shrink-0 bg-alabaster/70">
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-[0.08em] text-charcoal">
+          System-2 Physics &amp; Equations
+        </h2>
+        <p class="text-xs text-mutedStone mt-0.5 font-body">Live energy stacks, governing equations &amp; stress-test controls</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="reset-lab-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium text-mutedStone hover:text-charcoal bg-ivory border border-hairline hover:bg-stoneSoft transition-colors cursor-pointer"
+        >
+          Reset Lab Defaults
+        </button>
+        <button
+          id="close-drawer-btn"
+          type="button"
+          aria-label="Close Physics Drawer"
+          class="p-1.5 rounded-xl text-mutedStone hover:text-charcoal hover:bg-stoneSoft transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto drawer-scroll p-6 flex flex-col gap-6 bg-ivory">
+
+      <!-- SECTION 01: STACKED POWER BREAKDOWNS -->
+      <div class="flex flex-col gap-4">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-mutedStone">01 &middot; Live Power Breakdown</div>
+
+        <!-- Compute Node Stacked Bar -->
+        <div class="rounded-2xl p-4 bg-alabaster border border-hairline flex flex-col gap-2.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="audit-node-title" class="text-xs font-semibold text-charcoal">Room Node (40 W Envelope)</span>
+            <span id="audit-node-total" class="text-xs font-semibold tabular-nums text-sage shrink-0">11.4 W / 40.0 W</span>
+          </div>
+          <p id="audit-node-note" class="text-[11.5px] text-mutedStone leading-relaxed font-body">
+            Silent room compute stays inside a 40 W residential thermal and acoustic envelope.
+          </p>
+          <div id="bar-node-stack" class="w-full h-3 rounded-full bg-stoneSoft overflow-hidden flex gap-[1px]"></div>
+          <div id="legend-node-stack" class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-[11px] tabular-nums text-mutedStone"></div>
+        </div>
+
+        <!-- Headpiece Stacked Bar -->
+        <div class="rounded-2xl p-4 bg-alabaster border border-hairline flex flex-col gap-2.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xs font-semibold text-charcoal">Headpiece Power Stack</span>
+            <span id="audit-head-total" class="text-xs font-semibold tabular-nums text-sage shrink-0">17.4 mW / 80.0 mW</span>
+          </div>
+          <div id="bar-head-stack" class="w-full h-3 rounded-full bg-stoneSoft overflow-hidden flex gap-[1px]"></div>
+          <div id="legend-head-stack" class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-[11px] tabular-nums text-mutedStone"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 02: SUBSTITUTED GOVERNING EQUATIONS -->
+      <div class="flex flex-col gap-2.5">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-mutedStone">02 &middot; Substituted Governing Equations</div>
+        <div id="equations-container" class="flex flex-col gap-2.5 text-xs leading-relaxed font-body"></div>
+      </div>
+
+      <!-- SECTION 03: STRESS-TEST SLIDERS -->
+      <div class="flex flex-col gap-3.5 pb-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-mutedStone">03 &middot; Lab Hardware &amp; Stress Controls</span>
+          <span class="text-[11px] text-pewter">Live Coupled</span>
+        </div>
+
+        <!-- Hardware BOM Toggle: Onboard Local Timewarp SoC -->
+        <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs text-charcoal font-medium">Onboard Local Timewarp SoC (+24 g)</div>
+            <div id="val-timewarp-soc-note" class="text-[10.5px] text-mutedStone mt-0.5 font-body">Off &middot; Featherlight BOM; relies on &le;20 ms room link</div>
+          </div>
+          <button
+            id="toggle-timewarp-soc"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-hairline bg-stoneSoft transition-colors duration-200 focus:outline-none"
+          >
+            <span
+              id="toggle-timewarp-knob"
+              class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-ivory shadow-sm transition-transform duration-200 translate-x-0 mt-[1px] ml-[1px]"
+            ></span>
+          </button>
+        </div>
+
+        <!-- Slider: Foveated Compression Ratio -->
+        <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline flex flex-col gap-1.5">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-compression" class="text-charcoal font-medium">Foveated Compression Ratio</label>
+            <span id="val-compression" class="font-medium text-slateBlue tabular-nums">40:1 (0.60 Gbps)</span>
+          </div>
+          <input id="slider-compression" type="range" min="20" max="80" step="5" value="40" class="precision-slider" />
+          <div class="flex justify-between text-[10.5px] tabular-nums text-mutedStone">
+            <span>20:1 (low codec lag)</span>
+            <span>40:1 (balanced)</span>
+            <span>80:1 (deep foveated)</span>
+          </div>
+        </div>
+
+        <!-- Slider 1: 60 GHz Receiver Energy -->
+        <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="slider-rx-pj" class="text-charcoal font-medium">60 GHz Receiver Energy (E<sub>bit</sub>)</label>
+            <span id="val-rx-pj" class="font-medium text-slateBlue tabular-nums">4.0 pJ/bit</span>
+          </div>
+          <input id="slider-rx-pj" type="range" min="0.8" max="10.0" step="0.1" value="4.0" class="precision-slider" />
+          <div class="flex justify-between text-[10.5px] tabular-nums text-mutedStone">
+            <span>0.8 pJ (frontier)</span>
+            <span>4.0 pJ (2026)</span>
+            <span>10.0 pJ</span>
+          </div>
+        </div>
+
+        <!-- Slider 2: Retinal Laser Power -->
+        <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="slider-retinal-mw" class="text-charcoal font-medium">Retinal Laser Power</label>
+            <span id="val-retinal-mw" class="font-medium text-sage tabular-nums">10.0 mW</span>
+          </div>
+          <input id="slider-retinal-mw" type="range" min="5" max="30" step="0.5" value="10" class="precision-slider" />
+          <div class="flex justify-between text-[10.5px] tabular-nums text-mutedStone">
+            <span>5 mW (low-end)</span>
+            <span>10 mW (nominal)</span>
+            <span>30 mW</span>
+          </div>
+        </div>
+
+        <!-- Slider 3: ADC Precision -->
+        <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline flex flex-col gap-1.5">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-adc-bits" class="text-charcoal font-medium">ADC Precision (Analog CIM)</label>
+            <div class="flex items-center gap-2">
+              <span id="val-adc-mult" class="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-ochreWash text-ochre tabular-nums">0.22&times; MAC</span>
+              <span id="val-adc-bits" class="font-medium text-charcoal tabular-nums">6-bit</span>
+            </div>
+          </div>
+          <input id="slider-adc-bits" type="range" min="4" max="12" step="1" value="6" class="precision-slider" />
+          <div class="flex justify-between text-[10.5px] tabular-nums text-mutedStone">
+            <span>4-bit (lean)</span>
+            <span>8-bit (knee)</span>
+            <span>12-bit (precision cliff)</span>
+          </div>
+        </div>
+
+        <!-- Slider 4: Non-MAC Amdahl Fraction -->
+        <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline flex flex-col gap-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="slider-nonmac" class="text-charcoal font-medium">Non-MAC Amdahl Fraction</label>
+            <span id="val-nonmac" class="font-medium text-plum tabular-nums">15%</span>
+          </div>
+          <input id="slider-nonmac" type="range" min="5" max="40" step="1" value="15" class="precision-slider" />
+          <div class="flex justify-between text-[10.5px] tabular-nums text-mutedStone">
+            <span>5% (pure MAC)</span>
+            <span>15% (3DGS/SLAM)</span>
+            <span>40% (control heavy)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shared Minimalist Floating Tooltip (Lever 02 & Lever 03) -->
+  <div id="lever-tooltip" role="tooltip" aria-hidden="true">
+    <span id="lever-tooltip-text"></span>
+    <span id="lever-tooltip-arrow" aria-hidden="true"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COUPLED PHYSICS ENGINE & 60FPS MINIMALIST CANVAS SCRIPT               -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+1. SPECIFICATION TABLES & LAB DEFAULTS
+      ===================================================================== */
+      const FIDELITY_SPECS = {
+        '4k': {
+          label: '4K / 90Hz',
+          plainDesc: 'Standard 3D',
+          width: 3840,
+          height: 2160,
+          bpp: 16,
+          tops: 50,
+          hz: 90,
+          trackingMw: 2.5,
+          tSense: 2.0,
+          baseCodec: 2.0,
+          tScan: 2.0,
+        },
+        '8k': {
+          label: '8K / 120Hz',
+          plainDesc: 'Sharp 3D',
+          width: 7680,
+          height: 4320,
+          bpp: 16,
+          tops: 200,
+          hz: 120,
+          trackingMw: 3.5,
+          tSense: 1.8,
+          baseCodec: 2.2,
+          tScan: 1.9,
+        },
+        '16k': {
+          label: '16K / 120Hz',
+          plainDesc: 'Retina-Grade',
+          width: 15360,
+          height: 8640,
+          bpp: 16,
+          tops: 520,
+          hz: 120,
+          trackingMw: 4.5,
+          tSense: 1.6,
+          baseCodec: 2.5,
+          tScan: 1.8,
+        },
+      };
+
+      const SILICON_SPECS = {
+        gpu: {
+          name: 'GPU Standard',
+          macroTopsPerW: 3.5,
+          isCim: false,
+          hasAdc: false,
+          driftCaution: false,
+          metaText: '3.5 TOPS/W eff',
+          plainMeta: 'High Heat & Fans',
+        },
+        digital_cim: {
+          name: 'Digital CIM (SRAM)',
+          macroTopsPerW: 28,
+          isCim: true,
+          hasAdc: false,
+          driftCaution: false,
+          metaText: '28 TOPS/W macro',
+          plainMeta: 'Clean & Quiet',
+        },
+        analog_cim: {
+          name: 'Analog CIM (2026 Cap)',
+          macroTopsPerW: 58,
+          isCim: true,
+          hasAdc: true,
+          driftCaution: false,
+          metaText: '58 TOPS/W macro',
+          plainMeta: 'Ultra-Low Heat',
+        },
+        nvm_cim: {
+          name: 'NVM CIM (Future)',
+          macroTopsPerW: 110,
+          isCim: true,
+          hasAdc: true,
+          driftCaution: true,
+          metaText: '110 TOPS/W macro',
+          plainMeta: 'Next-Gen Frontier',
+        },
+      };
+
+      const HEAD_SPECS = {
+        micro_oled: {
+          name: 'Micro-OLED + 1.5g Cell',
+          isRetinal: false,
+          displayMw: 65,
+          cellCapMw: 150,
+          baseMassG: 42,
+          sourceWord: 'cell',
+        },
+        retinal_cell: {
+          name: 'Retinal Laser + 0.6g Cell',
+          isRetinal: true,
+          displayMw: null,
+          cellCapMw: 80,
+          baseMassG: 28,
+          sourceWord: 'cell',
+        },
+      };
+
+      const LAB_DEFAULTS = {
+        onboardTimewarpSoc: false,
+        compressionRatio: 40,
+        rxPjPerBit: 4.0,
+        retinalLaserMw: 10.0,
+        adcBits: 6,
+        nonMacFraction: 0.15,
+      };
+
+      const PRESETS = {
+        room_ideal: {
+          fidelity: '4k',
+          silicon: 'analog_cim',
+          head: 'retinal_cell',
+          placement: 'room',
+          ...LAB_DEFAULTS,
+        },
+        cloud_offload: {
+          fidelity: '4k',
+          silicon: 'analog_cim',
+          head: 'retinal_cell',
+          placement: 'cloud',
+          ...LAB_DEFAULTS,
+        },
+        gpu_box: {
+          fidelity: '8k',
+          silicon: 'gpu',
+          head: 'micro_oled',
+          placement: 'room',
+          ...LAB_DEFAULTS,
+        },
+      };
+
+      /* =====================================================================
+2. APPLICATION STATE & SMOOTH CANVAS INTERPOLATION
+      ===================================================================== */
+      const state = {
+        detailMode: 'overview', // 'overview' | 'engineering'
+        activePreset: 'room_ideal',
+        ...PRESETS.room_ideal,
+      };
+
+      const anim = {
+        nodeW: 11.4,
+        cloudW: 118.0,
+        dba: 18.0,
+        mtpMs: 9.6,
+        headMw: 16.7,
+        scalpDt: 0.09,
+        linkGbps: 0.60,
+        util: 0.82,
+        dramRatio: 0.14,
+        fanAngle: 0,
+        phase: 0,
+        lastFrameTime: null,
+        packets: [],
+        returnPackets: [],
+      };
+
+      for (let i = 0; i < 22; i++) {
+        anim.packets.push({
+          t: Math.random(),
+          lane: (Math.random() - 0.5) * 2,
+          speed: 0.26 + Math.random() * 0.24,
+          size: 1.6 + Math.random() * 1.7,
+        });
+      }
+      for (let i = 0; i < 8; i++) {
+        anim.returnPackets.push({
+          t: Math.random(),
+          lane: (Math.random() - 0.5) * 1.0,
+          speed: 0.26 + Math.random() * 0.16,
+        });
+      }
+
+      let tweenHandle = null;
+
+      /* =====================================================================
+3. COUPLED PHYSICS ENGINE (LUMPED-ELEMENT & BANDWIDTH-COUPLED)
+      ===================================================================== */
+      function sigmoid(x) {
+        return 1 / (1 + Math.exp(-x));
+      }
+
+      function computePhysics(s) {
+        const fid = FIDELITY_SPECS[s.fidelity];
+        const sil = SILICON_SPECS[s.silicon];
+        const hd = HEAD_SPECS[s.head];
+
+        const isCloud = s.placement === 'cloud';
+
+        // 1. Derived Stereo Video Throughput & Foveated Compression
+        const rawGbps = (fid.width * fid.height * 2 * fid.bpp * fid.hz) / 1e9;
+        const linkGbps = rawGbps / s.compressionRatio;
+
+        // 2. Stationary Spatial Compute Utilization
+        const util = sil.isCim ? 0.82 : 0.78;
+        const macTops = fid.tops * (1 - s.nonMacFraction);
+        const nonMacTops = fid.tops * s.nonMacFraction;
+
+        // 3. Room Node Power Breakdown (Watts)
+        let pMac = 0;
+        let adcMult = 0;
+        let pAdc = 0;
+        let pDram = 0;
+
+        if (sil.isCim) {
+          const idleOverheadFactor = 0.75 + 0.25 * util;
+          const effMacro = sil.macroTopsPerW * idleOverheadFactor;
+          pMac = macTops / effMacro;
+
+          if (sil.hasAdc) {
+            if (s.adcBits <= 8) {
+              adcMult = 0.22 * Math.pow(1.48, s.adcBits - 6);
+            } else {
+              adcMult = 0.22 * Math.pow(1.48, 2) * Math.pow(2.35, s.adcBits - 8);
+            }
+            pAdc = pMac * adcMult;
+          }
+
+          pDram = 1.5 + 0.002 * fid.tops;
+        } else {
+          const totalGpuComputeW = (fid.tops / (sil.macroTopsPerW * (0.72 + 0.28 * util)));
+          pMac = totalGpuComputeW * 0.48;
+          pDram = totalGpuComputeW * 0.52;
+        }
+
+        const pNonMac = sil.isCim ? (nonMacTops / 12.0) : 0.0;
+        // Zero out local room radio when off-site in Cloud mode
+        const pRadio = isCloud ? 0.0 : (3.6 + 0.45 * linkGbps);
+        const pBase = 3.0;
+
+        const roomNodeW = pMac + pAdc + pNonMac + pDram + pRadio + pBase;
+        const sysTopsPerW = fid.tops / Math.max(0.1, roomNodeW);
+
+        // 4. Lumped-Element Acoustic Scaling (Passive Convection <= 16W, Fan Affinity Law > 16W)
+        const passiveConvectionW = 16.0;
+        const rpmRatio = 1.0 + 0.14 * Math.max(0.0, roomNodeW - passiveConvectionW);
+        const dba = 18.0 + 50.0 * Math.log10(rpmRatio);
+
+        let acousticLabel = 'Silent';
+        if (roomNodeW <= passiveConvectionW) acousticLabel = 'Silent (Passive)';
+        else if (roomNodeW <= 40.0) acousticLabel = 'Fan Ramp';
+        else acousticLabel = 'Loud';
+
+        // 5. Cloud Data Center Off-Site Rack Power (Watts, PUE 1.25)
+        const cloudHostBaseW = 65.0;
+        const cloudAccelW = (pMac + pAdc + pNonMac + pDram) + (sil.isCim ? 26.0 : 34.0);
+        const cloudPue = 1.25;
+        const cloudOverheadW = (cloudHostBaseW + cloudAccelW) * (cloudPue - 1.0);
+        const cloudServerW = (cloudHostBaseW + cloudAccelW) * cloudPue;
+
+        // 6. Motion-to-Photon Latency Budget (ms)
+        const tLink = isCloud ? 17.2 : 1.2;
+        const tInf = sil.isCim ? (2.1 + fid.tops * 0.004) : (3.1 + fid.tops * 0.0055);
+        const tCodec = Math.max(1.2, fid.baseCodec + 0.025 * (s.compressionRatio - 40));
+        const mtpMs = fid.tSense + tLink + tInf + tCodec + fid.tScan;
+
+        // 7. Strict BOM Eyewear Mass & Hardware-Gated Local Timewarp
+        const pRxMw = linkGbps * s.rxPjPerBit;
+        const pOpticsMw = hd.isRetinal ? s.retinalLaserMw : hd.displayMw;
+        const pTrackMw = fid.trackingMw;
+
+        const massG = hd.baseMassG + (s.onboardTimewarpSoc ? 24 : 0);
+
+        const timewarpActive = s.onboardTimewarpSoc && (mtpMs > 20.0);
+        const timewarpBlend = s.onboardTimewarpSoc ? sigmoid((mtpMs - 20.0) / 0.85) : 0.0;
+        const pTimewarpMw = 420.0 * timewarpBlend;
+
+        const headSubMw = pRxMw + pOpticsMw + pTrackMw + pTimewarpMw;
+        const pConvMw = headSubMw * 0.12;
+        const headTotalMw = headSubMw + pConvMw;
+
+        // 8. Lumped Skin Thermal Resistance Model: ΔT = P_head * R_θ,skin
+        const rThetaSkin = 5.26; // °C/W (yields ΔT = 1.00 °C at 190 mW)
+        const thermalCeilingMw = 1000.0 / rThetaSkin;
+        const scalpDt = (headTotalMw / 1000.0) * rThetaSkin;
+        const deliveryCeilingMw = hd.cellCapMw;
+
+        // 9. Four Physical Ceilings Evaluation
+        const ceilingNodePass = isCloud ? true : (roomNodeW <= 40.0);
+        const ceilingLatencyPass = (mtpMs <= 20.0) || s.onboardTimewarpSoc;
+        const reprojectionFailure = (mtpMs > 20.0) && !s.onboardTimewarpSoc;
+        const ceilingThermalPass = scalpDt <= 1.0;
+        const ceilingDeliveryPass = headTotalMw <= deliveryCeilingMw;
+
+        const breached = [];
+        if (!ceilingNodePass) breached.push('node');
+        if (!ceilingLatencyPass) breached.push('latency');
+        if (!ceilingThermalPass) breached.push('thermal');
+        if (!ceilingDeliveryPass) breached.push('delivery');
+
+        let status = 'viable';
+        if (breached.length === 1) status = 'marginal';
+        else if (breached.length >= 2) status = 'blocked';
+
+        const diag = buildDiagnostics(s, {
+          fid, sil, hd, isCloud,
+          rawGbps, linkGbps, util, roomNodeW, cloudServerW, dba, pDram, pAdc,
+          mtpMs, pRxMw, pOpticsMw, pTrackMw, pTimewarpMw, timewarpActive, reprojectionFailure,
+          headTotalMw, thermalCeilingMw, scalpDt, deliveryCeilingMw,
+          ceilingNodePass, ceilingLatencyPass, ceilingThermalPass, ceilingDeliveryPass,
+          breached,
+        });
+
+        return {
+          fid, sil, hd, isCloud,
+          rawGbps, linkGbps, util, macTops, nonMacTops,
+          pMac, adcMult, pAdc, pNonMac, pDram, pRadio, pBase,
+          roomNodeW, sysTopsPerW, dba, rpmRatio, passiveConvectionW, acousticLabel,
+          cloudHostBaseW, cloudAccelW, cloudOverheadW, cloudServerW, cloudPue,
+          tSense: fid.tSense, tLink, tInf, tCodec, tScan: fid.tScan, mtpMs,
+          pRxMw, pOpticsMw, pTrackMw, pTimewarpMw, timewarpActive, reprojectionFailure, pConvMw, headTotalMw,
+          rThetaSkin, thermalCeilingMw, scalpDt, deliveryCeilingMw,
+          massG,
+          ceilingNodePass, ceilingLatencyPass, ceilingThermalPass, ceilingDeliveryPass,
+          breached, status,
+          ...diag,
+        };
+      }
+
+      /* =====================================================================
+4. PLAIN-ENGLISH DIAGNOSTICS & PATH-TO-VIABILITY SOLVER
+      ===================================================================== */
+      function buildDiagnostics(s, m) {
+        const deltas = [];
+        let verdictSentence = '';
+
+        if (m.breached.length === 0) {
+          if (m.timewarpActive) {
+            verdictSentence = `Reprojected via Onboard Timewarp SoC (${m.massG} g BOM): ${m.mtpMs.toFixed(1)} ms delay is compensated locally while keeping glasses inside thermal and battery limits.`;
+          } else {
+            verdictSentence = `All limits hold: the quiet room box stays cool and silent (${m.roomNodeW.toFixed(0)} W), response feels instant (${m.mtpMs.toFixed(1)} ms), and ${m.massG} g glasses stay cool on your face.`;
+          }
+          return {
+            verdictSentence,
+            deltas: ['Nothing—all limits hold. Room noise, response speed, and eyewear warmth stay comfortably in bounds.'],
+          };
+        }
+
+        if (m.isCloud) {
+          if (s.onboardTimewarpSoc) {
+            verdictSentence = `Onboard Timewarp SoC rescues the ${m.mtpMs.toFixed(1)} ms cloud delay, but its +${m.pTimewarpMw.toFixed(0)} mW compute heat overheats your face (ΔT ${m.scalpDt.toFixed(2)}°C) and drains the cell.`;
+          } else {
+            verdictSentence = `500 km fiber adds +16 ms delay, pushing latency to ${m.mtpMs.toFixed(1)} ms and causing motion-to-photon reprojection failure on featherlight (${m.massG} g) glasses.`;
+          }
+        } else if (!m.ceilingNodePass && !m.ceilingDeliveryPass) {
+          verdictSentence = `Both ends cross their limits: the room box runs hot at ${m.roomNodeW.toFixed(0)} W (loud fan) while the glasses draw ${m.headTotalMw.toFixed(1)} mW against a ${m.deliveryCeilingMw.toFixed(0)} mW battery limit.`;
+        } else if (!m.ceilingNodePass) {
+          if (!m.sil.isCim) {
+            verdictSentence = `Standard GPU data shuttling pushes the room box to ${m.roomNodeW.toFixed(0)} W (${m.dba.toFixed(0)} dBA)—breaking the 40 W silent home limit.`;
+          } else if (m.pAdc > 10) {
+            verdictSentence = `${s.adcBits}-bit analog converters hit the precision cliff (+${m.pAdc.toFixed(1)} W), pushing the room box past its 40 W silent home limit.`;
+          } else {
+            verdictSentence = `Room box power reaches ${m.roomNodeW.toFixed(0)} W (${m.dba.toFixed(0)} dBA), crossing the 40 W silent home limit and forcing loud fan cooling.`;
+          }
+        } else if (!m.ceilingThermalPass) {
+          verdictSentence = `Glasses power (${m.headTotalMw.toFixed(0)} mW) warms the skin by ΔT ${m.scalpDt.toFixed(2)}°C—crossing the 1.0°C comfort limit.`;
+        } else {
+          verdictSentence = `The glasses draw ${m.headTotalMw.toFixed(1)} mW, exceeding their ${m.deliveryCeilingMw.toFixed(0)} mW ${m.hd.sourceWord} limit.`;
+        }
+
+        if (m.isCloud) {
+          deltas.push('Move compute back into the Room Box (4 m) to eliminate 16 ms of fiber delay');
+        }
+        if (!m.ceilingNodePass) {
+          if (!m.sil.isCim) {
+            deltas.push(`Switch from a standard GPU to Digital CIM or Analog CIM to eliminate ${m.pDram.toFixed(0)} W of data-movement heat`);
+          } else if (s.adcBits > 8) {
+            deltas.push(`Lower ADC precision from ${s.adcBits}-bit → 6-bit to step back from the precision cliff`);
+          } else {
+            deltas.push('Switch to Analog CIM or Future NVM CIM, or lower resolution, to stay under the 40 W silent limit');
+          }
+        }
+        if ((!m.ceilingDeliveryPass || !m.ceilingThermalPass) && !m.isCloud) {
+          if (!m.hd.isRetinal) {
+            deltas.push('Switch from Micro-OLED (65 mW) to Retinal Laser (~10 mW) to drop display heat and eyewear weight');
+          } else {
+            const cap = Math.min(m.deliveryCeilingMw, m.thermalCeilingMw);
+            const targetPj = Math.max(0.8, ((cap / 1.12) - m.pOpticsMw - m.pTrackMw) / Math.max(0.1, m.linkGbps));
+            deltas.push(`Lower 60 GHz receiver energy (${s.rxPjPerBit.toFixed(1)} → ${targetPj.toFixed(1)} pJ/bit) to fit under ${cap.toFixed(0)} mW`);
+          }
+        }
+
+        return { verdictSentence, deltas };
+      }
+
+      function computeNearestViableFix() {
+        const next = { ...state, activePreset: null };
+        let m = computePhysics(next);
+        if (m.breached.length === 0) return next;
+
+        if (next.placement === 'cloud') next.placement = 'room';
+        m = computePhysics(next);
+
+        if (!m.ceilingNodePass) {
+          if (next.adcBits > 6) next.adcBits = 6;
+          m = computePhysics(next);
+        }
+        if (!m.ceilingNodePass && (next.silicon === 'gpu' || next.silicon === 'digital_cim')) {
+          next.silicon = 'analog_cim';
+          m = computePhysics(next);
+        }
+        if (!m.ceilingNodePass && next.nonMacFraction > 0.15) {
+          next.nonMacFraction = 0.15;
+          m = computePhysics(next);
+        }
+        if (!m.ceilingNodePass) {
+          next.silicon = 'nvm_cim';
+          next.adcBits = 5;
+          m = computePhysics(next);
+        }
+
+        if (!m.ceilingThermalPass || !m.ceilingDeliveryPass) {
+          if (next.head === 'micro_oled') {
+            next.head = 'retinal_cell';
+          } else {
+            next.retinalLaserMw = Math.min(next.retinalLaserMw, 10.0);
+            next.rxPjPerBit = Math.min(next.rxPjPerBit, 3.0);
+          }
+        }
+
+        return next;
+      }
+
+      function applySmoothFix() {
+        const target = computeNearestViableFix();
+
+        state.activePreset = null;
+        state.placement = target.placement;
+        state.silicon = target.silicon;
+        state.head = target.head;
+        state.fidelity = target.fidelity;
+        state.adcBits = target.adcBits;
+
+        const start = {
+          rxPjPerBit: state.rxPjPerBit,
+          retinalLaserMw: state.retinalLaserMw,
+          nonMacFraction: state.nonMacFraction,
+        };
+
+        if (tweenHandle) cancelAnimationFrame(tweenHandle);
+        const t0 = performance.now();
+        const duration = 420;
+
+        function tick(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const ease = 1 - Math.pow(1 - p, 3);
+          state.rxPjPerBit = Number((start.rxPjPerBit + (target.rxPjPerBit - start.rxPjPerBit) * ease).toFixed(1));
+          state.retinalLaserMw = Number((start.retinalLaserMw + (target.retinalLaserMw - start.retinalLaserMw) * ease).toFixed(1));
+          state.nonMacFraction = Number((start.nonMacFraction + (target.nonMacFraction - start.nonMacFraction) * ease).toFixed(3));
+          syncUI();
+          if (p < 1) tweenHandle = requestAnimationFrame(tick);
+        }
+        tweenHandle = requestAnimationFrame(tick);
+      }
+
+      /* =====================================================================
+5. DOM SYNCHRONIZATION (WITH PROGRESSIVE DISCLOSURE)
+      ===================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      const COLOR = {
+        sage: '#2E7D67',
+        sageWash: '#EAF4F0',
+        slateBlue: '#3B6E8C',
+        slateWash: '#EBF2F6',
+        ochre: '#B87924',
+        ochreWash: '#FBF3E6',
+        terracotta: '#C25448',
+        terracottaWash: '#FAEDEB',
+        plum: '#6D6898',
+        charcoal: '#232624',
+        muted: '#6B6E6A',
+        pewter: '#8F938E',
+      };
+
+      function getStatusPalette(status) {
+        if (status === 'viable') {
+          return { hex: COLOR.sage, label: 'VIABLE', bg: COLOR.sageWash, border: 'rgba(46,125,103,0.28)' };
+        }
+        if (status === 'marginal') {
+          return { hex: COLOR.ochre, label: 'MARGINAL', bg: COLOR.ochreWash, border: 'rgba(184,121,36,0.32)' };
+        }
+        return { hex: COLOR.terracotta, label: 'PHYSICALLY BLOCKED', bg: COLOR.terracottaWash, border: 'rgba(194,84,72,0.34)' };
+      }
+
+      function styleCeilingPill(pillId, badgeId, mode, ratio) {
+        const pill = $(pillId);
+        const badge = $(badgeId);
+        if (mode === 'offsite') {
+          pill.style.borderColor = 'rgba(59,110,140,0.30)';
+          pill.style.backgroundColor = 'rgba(235,242,246,0.55)';
+          badge.textContent = 'OFF-SITE';
+          badge.style.color = COLOR.slateBlue;
+          badge.style.backgroundColor = COLOR.slateWash;
+          return;
+        }
+        if (mode === 'pass') {
+          const tight = ratio > 0.85;
+          pill.style.borderColor = tight ? 'rgba(184,121,36,0.35)' : '#E5E2DA';
+          pill.style.backgroundColor = tight ? 'rgba(251,243,230,0.45)' : 'rgba(241,239,234,0.55)';
+          badge.textContent = tight ? 'TIGHT' : 'PASS';
+          badge.style.color = tight ? COLOR.ochre : COLOR.sage;
+          badge.style.backgroundColor = tight ? COLOR.ochreWash : COLOR.sageWash;
+        } else {
+          pill.style.borderColor = 'rgba(194,84,72,0.42)';
+          pill.style.backgroundColor = 'rgba(250,237,235,0.55)';
+          badge.textContent = 'BREACH';
+          badge.style.color = COLOR.terracotta;
+          badge.style.backgroundColor = COLOR.terracottaWash;
+        }
+      }
+
+      function renderStackedBar(barId, legendId, items, total) {
+        const bar = $(barId);
+        const legend = $(legendId);
+        bar.innerHTML = '';
+        legend.innerHTML = '';
+
+        const safeTotal = Math.max(0.001, total);
+        items.forEach((item) => {
+          if (item.value <= 0.001) return;
+          const pct = (item.value / safeTotal) * 100;
+          const seg = document.createElement('div');
+          seg.style.width = `${pct}%`;
+          seg.style.backgroundColor = item.color;
+          seg.title = `${item.label}: ${item.value.toFixed(1)} ${item.unit}`;
+          bar.appendChild(seg);
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1.5';
+          row.innerHTML = `
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${item.color}"></span>
+            <span class="truncate">${item.label}</span>
+            <span class="ml-auto text-charcoal font-medium">${item.value.toFixed(1)}${item.unit}</span>
+          `;
+          legend.appendChild(row);
+        });
+      }
+
+      function renderEquations(m) {
+        const adcBranch = !m.sil.hasAdc
+          ? '0 (Digital)'
+          : (state.adcBits <= 8
+              ? `P_mac × 0.22 × 1.48^(${state.adcBits}-6) = ${m.pAdc.toFixed(1)} W`
+              : `P_mac × 0.482 × 2.35^(${state.adcBits}-8) = ${m.pAdc.toFixed(1)} W`);
+
+        const eqs = [
+          {
+            title: 'Lumped Skin Thermal Resistance (ΔT ≤ 1.0°C)',
+            formula: 'ΔT = P_head · R_θ,skin   (R_θ,skin = 5.26 °C/W)',
+            evalText: `${(m.headTotalMw / 1000).toFixed(4)} W × 5.26 °C/W = ${m.scalpDt.toFixed(2)}°C`,
+            ok: m.ceilingThermalPass,
+          },
+          {
+            title: 'Lumped Acoustic Fan Scaling (Passive ≤ 16 W)',
+            formula: 'dBA = 18.0 + 50 log₁₀(1 + 0.14 · max(0, P_node − 16))',
+            evalText: m.isCloud
+              ? 'Off-site rack cooled (0 dBA room acoustic load)'
+              : `18.0 + 50 log₁₀(${m.rpmRatio.toFixed(2)}) = ${m.dba.toFixed(1)} dBA (${m.acousticLabel})`,
+            ok: m.ceilingNodePass,
+          },
+          {
+            title: 'Motion-to-Photon Horizon & Hardware Timewarp',
+            formula: 'T_mtp = T_sense + T_link + T_inf + T_codec + T_scan',
+            evalText: `${m.tSense.toFixed(1)} + ${m.tLink.toFixed(1)} + ${m.tInf.toFixed(1)} + ${m.tCodec.toFixed(1)} + ${m.tScan.toFixed(1)} = ${m.mtpMs.toFixed(1)} ms${m.reprojectionFailure ? '  → Reprojection Failure (No SoC)' : (m.timewarpActive ? `  → Reprojected (+${m.pTimewarpMw.toFixed(0)} mW)` : '')}`,
+            ok: m.ceilingLatencyPass,
+          },
+          m.isCloud
+            ? {
+                title: 'Cloud Data Center Allocation (Off-Site Rack)',
+                formula: 'P_rack = (P_host + P_accel) × PUE   (P_radio = 0 W)',
+                evalText: `(${m.cloudHostBaseW.toFixed(0)} W + ${m.cloudAccelW.toFixed(1)} W) × ${m.cloudPue.toFixed(2)} = ${m.cloudServerW.toFixed(0)} W (0 W room heat)`,
+                ok: true,
+              }
+            : {
+                title: `Compute Node Stack (${m.rawGbps.toFixed(1)} Gbps raw ÷ ${state.compressionRatio}:1 = ${m.linkGbps.toFixed(2)} Gbps)`,
+                formula: 'P_node = P_mac + P_adc + P_nonmac + P_dram + P_radio + P_base',
+                evalText: `${m.pMac.toFixed(1)} + ${m.pAdc.toFixed(1)} + ${m.pNonMac.toFixed(1)} + ${m.pDram.toFixed(1)} + ${m.pRadio.toFixed(1)} + ${m.pBase.toFixed(1)} = ${m.roomNodeW.toFixed(1)} W  [ADC: ${adcBranch}]`,
+                ok: m.ceilingNodePass,
+              },
+        ];
+
+        $('equations-container').innerHTML = eqs.map((e) => `
+          <div class="rounded-2xl p-3.5 bg-alabaster border border-hairline">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-medium text-mutedStone">${e.title}</span>
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${e.ok ? COLOR.sage : COLOR.terracotta}"></span>
+            </div>
+            <div class="text-mutedStone text-[11px]">${e.formula}</div>
+            <div class="text-charcoal font-semibold mt-1 tabular-nums">${e.evalText}</div>
+          </div>
+        `).join('');
+      }
+
+      let latest = computePhysics(state);
+
+      function syncUI() {
+        const m = computePhysics(state);
+        latest = m;
+
+        const isEng = state.detailMode === 'engineering';
+        const pal = getStatusPalette(m.status);
+        const hasBreach = m.breached.length > 0;
+
+        const styleToggle = (el, active, textColor) => {
+          el.style.backgroundColor = active ? '#FFFFFF' : 'transparent';
+          el.style.color = active ? textColor : COLOR.muted;
+          el.style.boxShadow = active ? '0 1px 4px rgba(35,38,36,0.06)' : 'none';
+        };
+        styleToggle($('mode-overview'), !isEng, COLOR.charcoal);
+        styleToggle($('mode-engineering'), isEng, COLOR.slateBlue);
+
+        $('open-drawer-btn').classList.toggle('hidden', !isEng);
+        $('overview-hint').classList.toggle('hidden', isEng);
+        $('ceilings-grid').classList.toggle('hidden', !isEng);
+        $('ceilings-grid').classList.toggle('grid', isEng);
+        $('path-row').classList.toggle('pt-3', isEng);
+        $('path-row').classList.toggle('border-t', isEng);
+        $('path-row').classList.toggle('border-hairline', isEng);
+
+        // 1. Header & Verdict Banner
+        $('header-status-dot').style.backgroundColor = pal.hex;
+        $('header-status-dot').style.boxShadow = `0 0 0 4px ${pal.bg}`;
+
+        const badge = $('verdict-badge');
+        badge.style.color = pal.hex;
+        badge.style.backgroundColor = pal.bg;
+        badge.style.borderColor = pal.border;
+        $('verdict-badge-dot').style.backgroundColor = pal.hex;
+        $('verdict-badge-dot').classList.toggle('breach-dot', hasBreach);
+        $('verdict-badge-text').textContent = pal.label;
+        $('verdict-sentence').textContent = m.verdictSentence;
+        $('verdict-strip').style.borderColor = hasBreach ? pal.border : '#E5E2DA';
+
+        $('solve-bottleneck-btn').classList.toggle('hidden', !hasBreach);
+        $('apply-fix-btn').classList.toggle('hidden', !hasBreach);
+
+        // 2. Preset Active Highlight
+        document.querySelectorAll('.preset-card').forEach((btn) => {
+          const active = btn.dataset.preset === state.activePreset;
+          btn.style.borderColor = active ? COLOR.slateBlue : '#E5E2DA';
+          btn.style.backgroundColor = active ? '#FFFFFF' : 'rgba(255,255,255,0.74)';
+          btn.style.boxShadow = active ? '0 4px 16px rgba(59,110,140,0.09)' : '0 2px 8px rgba(35,38,36,0.025)';
+        });
+
+        // 3. Canvas Top Bar
+        $('canvas-view-title').textContent = m.isCloud
+          ? 'Live Cloud-to-Glasses View'
+          : 'Live Room-to-Glasses View';
+        $('canvas-drift-sep').classList.toggle('hidden', !m.sil.driftCaution || !isEng);
+        $('canvas-drift-note').classList.toggle('hidden', !m.sil.driftCaution || !isEng);
+
+        styleToggle($('toggle-room'), state.placement === 'room', COLOR.slateBlue);
+        styleToggle($('toggle-cloud'), state.placement === 'cloud', COLOR.slateBlue);
+
+        // 4. Telemetry Footer Cards
+        if (m.isCloud) {
+          $('card01-title').textContent = isEng ? '01 · Cloud Data Center' : '01 · Remote Cloud';
+          $('card01-status').textContent = isEng ? 'Off-Site · Rack Cooled' : 'Zero Room Heat';
+          $('card01-status').style.color = COLOR.slateBlue;
+          $('card01-primary').textContent = isEng ? `${m.cloudServerW.toFixed(0)} W` : 'Off-Site';
+          $('card01-primary').style.color = COLOR.charcoal;
+          $('card01-ceiling').textContent = isEng ? '/ Remote rack' : '· Data center';
+          $('card01-secondary').textContent = isEng ? '500 km away · Zero room heat' : '500 km away (no home fan noise)';
+        } else {
+          $('card01-title').textContent = isEng ? '01 · Room Brain' : '01 · Room Box';
+          $('card01-status').textContent = isEng
+            ? `${m.dba.toFixed(1)} dBA · ${m.acousticLabel}`
+            : (m.roomNodeW <= m.passiveConvectionW ? 'Silent & Cool' : (m.roomNodeW <= 40 ? 'Warm · Fan Active' : 'Too Hot · Loud Fan'));
+          $('card01-status').style.color = m.roomNodeW <= m.passiveConvectionW ? COLOR.sage : (m.roomNodeW <= 40 ? COLOR.ochre : COLOR.terracotta);
+          $('card01-primary').textContent = isEng ? `${m.roomNodeW.toFixed(1)} W` : `${Math.round(m.roomNodeW)} W`;
+          $('card01-primary').style.color = m.ceilingNodePass ? COLOR.charcoal : COLOR.terracotta;
+          $('card01-ceiling').textContent = isEng ? '/ 40 W ceiling' : '/ 40 W quiet limit';
+          $('card01-secondary').textContent = isEng
+            ? `${m.sysTopsPerW.toFixed(1)} TOPS/W · ${Math.round(m.util * 100)}% busy`
+            : `${m.acousticLabel} (~${Math.round(m.dba)} dBA)`;
+        }
+
+        // Card 02: Response Speed / Air Gap
+        $('card02-status').textContent = isEng
+          ? `${m.linkGbps.toFixed(2)} Gbps (${state.compressionRatio}:1)`
+          : (m.ceilingLatencyPass ? (m.timewarpActive ? 'Reprojected' : 'Instant Feel') : 'Reprojection Fail');
+        $('card02-status').style.color = isEng ? COLOR.slateBlue : (m.ceilingLatencyPass ? COLOR.sage : COLOR.terracotta);
+        $('card02-primary').textContent = `${m.mtpMs.toFixed(1)} ms`;
+        $('card02-primary').style.color = m.ceilingLatencyPass ? COLOR.charcoal : COLOR.terracotta;
+        $('card02-secondary').textContent = m.isCloud
+          ? '500 km fiber delay'
+          : (isEng ? '4 m · 60 GHz room link' : '4 m wireless room link');
+        $('card02-secondary').style.color = m.isCloud ? COLOR.terracotta : COLOR.muted;
+
+        // Card 03: Glasses & Comfort
+        $('card03-status').textContent = isEng
+          ? `ΔT ${m.scalpDt.toFixed(2)}°C ${m.ceilingThermalPass ? '≤' : '>'} 1.0°C`
+          : (m.ceilingThermalPass ? 'Cool on Skin' : 'Too Warm on Face');
+        $('card03-status').style.color = m.ceilingThermalPass ? (m.scalpDt > 0.85 ? COLOR.ochre : COLOR.sage) : COLOR.terracotta;
+        $('card03-primary').textContent = isEng ? `${m.headTotalMw.toFixed(1)} mW` : `${Math.round(m.headTotalMw)} mW`;
+        $('card03-primary').style.color = (m.ceilingThermalPass && m.ceilingDeliveryPass) ? COLOR.charcoal : COLOR.terracotta;
+        $('card03-ceiling').textContent = `/ ${m.deliveryCeilingMw.toFixed(0)} mW ${isEng ? 'cell' : 'battery'}`;
+        $('card03-secondary').textContent = isEng
+          ? `~${m.massG} g BOM${state.onboardTimewarpSoc ? ' (+Timewarp SoC)' : ''}`
+          : (m.massG > 50 ? `~${m.massG} g (+Timewarp chip)` : `~${m.massG} g (featherlight)`);
+        $('card03-secondary').style.color = m.massG > 50 ? COLOR.ochre : COLOR.muted;
+
+        // 5. Three Levers
+        $('lever-fidelity-meta').textContent = isEng ? `${m.fid.tops} TOPS · ${m.fid.hz} Hz` : m.fid.plainDesc;
+        $('lever-silicon-title').textContent = m.isCloud
+          ? (isEng ? '2 · Data Center Chip' : '2 · Cloud Chip')
+          : '2 · Room Chip';
+        $('lever-silicon-meta').textContent = isEng ? m.sil.metaText : m.sil.plainMeta;
+        $('lever-head-meta').textContent = `${m.deliveryCeilingMw.toFixed(0)} mW ${isEng ? 'micro-cell' : 'battery'}`;
+
+        document.querySelectorAll('.fidelity-btn').forEach((btn) => {
+          const active = btn.dataset.fidelity === state.fidelity;
+          btn.style.backgroundColor = active ? '#FFFFFF' : 'transparent';
+          btn.style.color = active ? COLOR.charcoal : COLOR.muted;
+          btn.style.boxShadow = active ? '0 1px 4px rgba(35,38,36,0.07), inset 0 0 0 1px rgba(59,110,140,0.34)' : 'none';
+        });
+        document.querySelectorAll('.silicon-btn').forEach((btn) => {
+          const active = btn.dataset.silicon === state.silicon;
+          btn.style.backgroundColor = active ? '#FFFFFF' : 'transparent';
+          btn.style.color = active ? COLOR.charcoal : COLOR.muted;
+          btn.style.boxShadow = active ? '0 1px 4px rgba(35,38,36,0.07), inset 0 0 0 1px rgba(46,125,103,0.36)' : 'none';
+        });
+        document.querySelectorAll('.head-btn').forEach((btn) => {
+          const active = btn.dataset.head === state.head;
+          btn.style.backgroundColor = active ? '#FFFFFF' : 'transparent';
+          btn.style.color = active ? COLOR.charcoal : COLOR.muted;
+          btn.style.boxShadow = active ? '0 1px 4px rgba(35,38,36,0.07), inset 0 0 0 1px rgba(184,121,36,0.36)' : 'none';
+        });
+
+        // 6. Four Ceilings Strip
+        if (m.isCloud) {
+          $('ceil-label-node').textContent = 'Cloud Data Center';
+          $('ceil-val-node').textContent = `${m.cloudServerW.toFixed(0)} W · Off-site`;
+          styleCeilingPill('ceil-pill-node', 'ceil-badge-node', 'offsite', 0);
+        } else {
+          $('ceil-label-node').textContent = 'Room Acoustic Ceiling';
+          $('ceil-val-node').textContent = `${m.roomNodeW.toFixed(1)} W ${m.ceilingNodePass ? '≤' : '>'} 40 W`;
+          styleCeilingPill('ceil-pill-node', 'ceil-badge-node', m.ceilingNodePass ? 'pass' : 'breach', m.roomNodeW / 40);
+        }
+
+        $('ceil-val-latency').textContent = m.timewarpActive
+          ? `${m.mtpMs.toFixed(1)} ms (Reproj.)`
+          : `${m.mtpMs.toFixed(1)} ms ${m.ceilingLatencyPass ? '≤' : '>'} 20 ms`;
+        styleCeilingPill('ceil-pill-latency', 'ceil-badge-latency', m.ceilingLatencyPass ? 'pass' : 'breach', m.mtpMs / 20);
+
+        $('ceil-val-thermal').textContent = `ΔT ${m.scalpDt.toFixed(2)}°C ${m.ceilingThermalPass ? '≤' : '>'} 1.0°C`;
+        styleCeilingPill('ceil-pill-thermal', 'ceil-badge-thermal', m.ceilingThermalPass ? 'pass' : 'breach', m.scalpDt / 1.0);
+
+        $('ceil-val-delivery').textContent = `${m.headTotalMw.toFixed(1)} mW ${m.ceilingDeliveryPass ? '≤' : '>'} ${m.deliveryCeilingMw.toFixed(0)} mW`;
+        styleCeilingPill('ceil-pill-delivery', 'ceil-badge-delivery', m.ceilingDeliveryPass ? 'pass' : 'breach', m.headTotalMw / Math.max(0.1, m.deliveryCeilingMw));
+
+        $('path-delta-list').innerHTML = m.deltas.map((d) =>
+          `<div class="flex items-start gap-2"><span style="color:${hasBreach ? COLOR.ochre : COLOR.sage}">&rarr;</span><span>${d}</span></div>`
+        ).join('');
+
+        // 7. System-2 Drawer Breakdown & Equations
+        if (m.isCloud) {
+          $('audit-node-title').textContent = 'Cloud Data Center (Off-Site Rack, PUE 1.25)';
+          $('audit-node-total').textContent = `${m.cloudServerW.toFixed(0)} W Off-Site`;
+          $('audit-node-total').style.color = COLOR.slateBlue;
+          $('audit-node-note').textContent = 'Moving compute off-site eliminates home heat and local room transceiver power (0 W), but triggers the 500 km fiber latency penalty (+16 ms round trip).';
+          renderStackedBar('bar-node-stack', 'legend-node-stack', [
+            { label: 'Server Host', value: m.cloudHostBaseW, unit: 'W', color: COLOR.slateBlue },
+            { label: 'Accelerator', value: m.cloudAccelW, unit: 'W', color: COLOR.sage },
+            { label: 'PUE 1.25 Cool', value: m.cloudOverheadW, unit: 'W', color: COLOR.pewter },
+          ], m.cloudServerW);
+        } else {
+          $('audit-node-title').textContent = 'Room Node (40 W Envelope)';
+          $('audit-node-total').textContent = `${m.roomNodeW.toFixed(1)} W / 40.0 W`;
+          $('audit-node-total').style.color = m.ceilingNodePass ? COLOR.sage : COLOR.terracotta;
+          $('audit-node-note').textContent = 'Keeping compute 4 m away eliminates cloud lag; passive convection handles ≤16 W silently before fan cooling ramps.';
+          renderStackedBar('bar-node-stack', 'legend-node-stack', [
+            { label: m.sil.isCim ? 'CIM MACs' : 'GPU ALU', value: m.pMac, unit: 'W', color: COLOR.sage },
+            { label: 'ADC/DAC', value: m.pAdc, unit: 'W', color: COLOR.ochre },
+            { label: 'Non-MAC', value: m.pNonMac, unit: 'W', color: COLOR.plum },
+            { label: 'DRAM Bus', value: m.pDram, unit: 'W', color: COLOR.terracotta },
+            { label: 'Codec+60G', value: m.pRadio, unit: 'W', color: COLOR.slateBlue },
+            { label: 'Base/IO', value: m.pBase, unit: 'W', color: COLOR.pewter },
+          ], m.roomNodeW);
+        }
+
+        const effectiveHeadCap = Math.min(m.thermalCeilingMw, m.deliveryCeilingMw);
+        $('audit-head-total').textContent = `${m.headTotalMw.toFixed(1)} mW / ${effectiveHeadCap.toFixed(1)} mW`;
+        $('audit-head-total').style.color = (m.ceilingThermalPass && m.ceilingDeliveryPass) ? COLOR.sage : COLOR.terracotta;
+
+        renderStackedBar('bar-head-stack', 'legend-head-stack', [
+          { label: '60GHz RX', value: m.pRxMw, unit: 'mW', color: COLOR.slateBlue },
+          { label: m.hd.isRetinal ? 'Retinal Laser' : 'Micro-OLED', value: m.pOpticsMw, unit: 'mW', color: COLOR.sage },
+          { label: 'Tracking', value: m.pTrackMw, unit: 'mW', color: COLOR.plum },
+          { label: 'Timewarp', value: m.pTimewarpMw, unit: 'mW', color: COLOR.terracotta },
+          { label: 'Conv Loss', value: m.pConvMw, unit: 'mW', color: COLOR.pewter },
+        ], m.headTotalMw);
+
+        renderEquations(m);
+
+        // Sync Hardware Toggle & Sliders
+        const twBtn = $('toggle-timewarp-soc');
+        const twKnob = $('toggle-timewarp-knob');
+        twBtn.setAttribute('aria-checked', String(state.onboardTimewarpSoc));
+        twBtn.style.backgroundColor = state.onboardTimewarpSoc ? COLOR.sage : '#F1EFEA';
+        twBtn.style.borderColor = state.onboardTimewarpSoc ? COLOR.sage : '#E5E2DA';
+        twKnob.style.transform = state.onboardTimewarpSoc ? 'translateX(20px)' : 'translateX(0px)';
+        $('val-timewarp-soc-note').textContent = state.onboardTimewarpSoc
+          ? `On · ${m.massG} g BOM; engages ~420 mW reprojection when >20 ms`
+          : `Off · ${m.massG} g featherlight BOM; relies on ≤20 ms room link`;
+
+        $('slider-compression').value = state.compressionRatio;
+        $('val-compression').textContent = `${state.compressionRatio}:1 (${m.linkGbps.toFixed(2)} Gbps)`;
+
+        $('slider-rx-pj').value = state.rxPjPerBit;
+        $('val-rx-pj').textContent = `${state.rxPjPerBit.toFixed(1)} pJ/bit`;
+
+        $('slider-retinal-mw').value = state.retinalLaserMw;
+        $('val-retinal-mw').textContent = `${state.retinalLaserMw.toFixed(1)} mW`;
+
+        $('slider-adc-bits').value = state.adcBits;
+        $('val-adc-bits').textContent = `${state.adcBits}-bit`;
+        $('val-adc-mult').textContent = m.sil.hasAdc ? `${m.adcMult.toFixed(2)}× MAC` : 'Digital (0×)';
+
+        $('slider-nonmac').value = Math.round(state.nonMacFraction * 100);
+        $('val-nonmac').textContent = `${Math.round(state.nonMacFraction * 100)}%`;
+      }
+
+      /* =====================================================================
+6. 60FPS HIGH-DPI MINIMALIST PHYSICS CANVAS
+      ===================================================================== */
+      const canvas = $('physics-canvas');
+      const ctx = canvas.getContext('2d');
+      let cw = 1000;
+      let ch = 330;
+
+      function resizeCanvas() {
+        const rect = $('canvas-wrapper').getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = Math.max(320, rect.width);
+        ch = Math.max(260, rect.height);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderScene(now) {
+        if (!anim.lastFrameTime) anim.lastFrameTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - anim.lastFrameTime) / 1000));
+        anim.lastFrameTime = now;
+
+        const m = latest;
+        const smooth = 1 - Math.pow(0.0005, dt);
+
+        anim.nodeW = lerp(anim.nodeW, m.roomNodeW, smooth);
+        anim.cloudW = lerp(anim.cloudW, m.cloudServerW, smooth);
+        anim.dba = lerp(anim.dba, m.dba, smooth);
+        anim.mtpMs = lerp(anim.mtpMs, m.mtpMs, smooth);
+        anim.headMw = lerp(anim.headMw, m.headTotalMw, smooth);
+        anim.scalpDt = lerp(anim.scalpDt, m.scalpDt, smooth);
+        anim.linkGbps = lerp(anim.linkGbps, m.linkGbps, smooth);
+        anim.util = lerp(anim.util, m.util, smooth);
+        anim.dramRatio = lerp(anim.dramRatio, m.pDram / Math.max(1, m.roomNodeW), smooth);
+        anim.phase += dt;
+
+        ctx.clearRect(0, 0, cw, ch);
+
+        const centerY = ch * 0.50;
+        const leftX = cw * 0.18;
+        const headX = cw * 0.81;
+        const gapStartX = leftX + Math.min(84, cw * 0.088);
+        const gapEndX = headX - Math.min(92, cw * 0.095);
+
+        const haloR = Math.min(cw * 0.17, ch * 0.45);
+        [leftX, headX].forEach((hx) => {
+          const g = ctx.createRadialGradient(hx, centerY, 18, hx, centerY, haloR);
+          g.addColorStop(0, 'rgba(235, 232, 224, 0.52)');
+          g.addColorStop(1, 'rgba(247, 246, 242, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(hx, centerY, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        /* LEFT DOMAIN: ROOM BOX <-> CLOUD SERVER */
+        const boxW = Math.min(118, cw * 0.128);
+        const boxH = Math.min(156, ch * 0.49);
+        const bx = leftX - boxW / 2;
+        const by = centerY - boxH / 2;
+
+        if (m.isCloud) {
+          const maxR = Math.min(cw * 0.135, ch * 0.40);
+          for (let i = 0; i < 3; i++) {
+            const prog = (anim.phase * 0.18 + i / 3) % 1;
+            ctx.beginPath();
+            ctx.arc(leftX, centerY, 48 + prog * (maxR - 30), 0, Math.PI * 2);
+            ctx.strokeStyle = COLOR.slateBlue;
+            ctx.globalAlpha = (1 - prog) * 0.16;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          const nodeColor = anim.nodeW <= m.passiveConvectionW ? COLOR.sage : (anim.nodeW <= 40 ? COLOR.ochre : COLOR.terracotta);
+          const waveCount = anim.nodeW <= m.passiveConvectionW ? 3 : (anim.nodeW <= 40 ? 4 : 6);
+          const waveSpeed = anim.nodeW <= m.passiveConvectionW ? 0.18 : (anim.nodeW <= 40 ? 0.55 : 1.45);
+          const maxR = Math.min(cw * 0.14, ch * 0.42);
+          for (let i = 0; i < waveCount; i++) {
+            const prog = (anim.phase * waveSpeed + i / waveCount) % 1;
+            const rad = 46 + prog * (maxR - 28);
+            const alpha = (1 - prog) * (anim.nodeW <= m.passiveConvectionW ? 0.18 : (anim.nodeW <= 40 ? 0.28 : 0.44));
+            ctx.beginPath();
+            ctx.arc(leftX, centerY, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = nodeColor;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = anim.nodeW > 40 ? 1.7 : 1.15;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(35, 38, 36, 0.075)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        drawRoundedRect(bx, by, boxW, boxH, 18);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+
+        drawRoundedRect(bx, by, boxW, boxH, 18);
+        if (m.isCloud) {
+          ctx.strokeStyle = 'rgba(59,110,140,0.42)';
+          ctx.lineWidth = 1.4;
+        } else {
+          const borderCol = anim.nodeW <= 40 ? '#D8D4CA' : COLOR.terracotta;
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = anim.nodeW > 40 ? 1.65 : 1.2;
+        }
+        ctx.stroke();
+
+        const pad = 11;
+        const arrayH = boxH * 0.54;
+        const arrayW = boxW - pad * 2;
+        const ax = bx + pad;
+        const ay = by + pad;
+
+        drawRoundedRect(ax, ay, arrayW, arrayH, 10);
+        ctx.fillStyle = m.isCloud ? '#F2F5F7' : '#F5F3EE';
+        ctx.fill();
+        ctx.strokeStyle = m.isCloud ? '#DCE5EB' : '#E5E2DA';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (m.isCloud) {
+          const bladeCount = 4;
+          const gap = 5;
+          const bladeH = (arrayH - 14 - gap * (bladeCount - 1)) / bladeCount;
+          for (let b = 0; b < bladeCount; b++) {
+            const bY = ay + 7 + b * (bladeH + gap);
+            drawRoundedRect(ax + 7, bY, arrayW - 14, bladeH, 4);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.strokeStyle = '#D6E0E7';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+
+            ctx.fillStyle = '#E5ECF0';
+            drawRoundedRect(ax + 12, bY + bladeH * 0.34, (arrayW - 44), bladeH * 0.32, 2);
+            ctx.fill();
+
+            const blink = 0.45 + 0.55 * Math.sin(anim.phase * 3.2 + b * 1.4);
+            ctx.beginPath();
+            ctx.arc(ax + arrayW - 16, bY + bladeH * 0.5, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = COLOR.slateBlue;
+            ctx.globalAlpha = blink;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        } else {
+          const cols = 6;
+          const rows = 5;
+          const cellW = (arrayW - 14) / cols;
+          const cellH = (arrayH - 14) / rows;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const cx = ax + 7 + c * cellW + 1.5;
+              const cy = ay + 7 + r * cellH + 1.5;
+              const wave = Math.sin(anim.phase * 2.0 - (r * 0.58 + c * 0.48));
+              const threshold = 1 - anim.util * 1.15;
+              const lit = wave > threshold;
+              let tileColor = COLOR.sage;
+              if (!m.sil.isCim) {
+                tileColor = anim.nodeW > 40 ? COLOR.terracotta : COLOR.ochre;
+              } else if (anim.nodeW > 40) {
+                tileColor = COLOR.terracotta;
+              }
+              ctx.fillStyle = tileColor;
+              ctx.globalAlpha = lit ? (0.36 + 0.54 * ((wave + 1) / 2)) : 0.11;
+              drawRoundedRect(cx, cy, cellW - 3, cellH - 3, 2.5);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+
+          if (anim.nodeW > 40.5) {
+            const fanR = Math.min(19, boxW * 0.19);
+            anim.fanAngle += dt * 11.5;
+            ctx.save();
+            ctx.translate(leftX, ay + arrayH * 0.5);
+            ctx.rotate(anim.fanAngle);
+            ctx.strokeStyle = COLOR.terracotta;
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = Math.min(0.82, (anim.nodeW - 40) / 22);
+            for (let b = 0; b < 5; b++) {
+              ctx.rotate((Math.PI * 2) / 5);
+              ctx.beginPath();
+              ctx.moveTo(3, 0);
+              ctx.quadraticCurveTo(fanR * 0.55, -5, fanR, 2);
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = COLOR.terracotta;
+            ctx.fill();
+            ctx.restore();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        const compY = ay + arrayH + 8;
+        const compH = boxH - arrayH - pad * 2 - 8;
+        drawRoundedRect(ax, compY, arrayW, compH, 10);
+        const dramHot = !m.isCloud && (anim.dramRatio > 0.30 || m.pAdc > 10);
+        ctx.fillStyle = m.isCloud ? COLOR.slateWash : (dramHot ? COLOR.terracottaWash : COLOR.slateWash);
+        ctx.fill();
+        ctx.strokeStyle = m.isCloud
+          ? 'rgba(59,110,140,0.34)'
+          : (dramHot ? 'rgba(194,84,72,0.42)' : 'rgba(59,110,140,0.24)');
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (dramHot) {
+          ctx.strokeStyle = COLOR.terracotta;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.lineDashOffset = -anim.phase * 32;
+          ctx.beginPath();
+          ctx.moveTo(ax + 10, compY + compH * 0.35);
+          ctx.lineTo(ax + arrayW - 10, compY + compH * 0.35);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = COLOR.terracotta;
+          ctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Memory Bottleneck', leftX, compY + compH * 0.78);
+        } else {
+          ctx.fillStyle = COLOR.slateBlue;
+          ctx.font = '600 9.5px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            m.isCloud ? 'Fiber · 500 km' : 'Link · 60 GHz',
+            leftX,
+            compY + compH * 0.62
+          );
+        }
+
+        ctx.fillStyle = COLOR.muted;
+        ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          m.isCloud ? 'Remote Data Center · 500 km' : 'Room Box · 40 W Quiet Limit',
+          leftX,
+          by - 14
+        );
+
+        /* CENTER DOMAIN: AIR GAP / FIBER LINK & MTP PHASE WAVEFORM */
+        const gapSpan = Math.max(60, gapEndX - gapStartX);
+        const linkY = centerY - 22;
+        const waveY = centerY + 34;
+
+        ctx.beginPath();
+        ctx.moveTo(gapStartX, linkY);
+        ctx.lineTo(gapEndX, linkY);
+        ctx.strokeStyle = m.isCloud ? 'rgba(194,84,72,0.34)' : 'rgba(59,110,140,0.22)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash(m.isCloud ? [6, 6] : []);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const pktCount = Math.min(anim.packets.length, Math.max(7, Math.round(7 + anim.linkGbps * 1.4)));
+        for (let i = 0; i < pktCount; i++) {
+          const pkt = anim.packets[i];
+          pkt.t = (pkt.t + dt * pkt.speed * (m.isCloud ? 0.45 : 1.0)) % 1;
+          const px = gapStartX + pkt.t * gapSpan;
+          const py = linkY + pkt.lane * (13 + pkt.t * 14) * 0.52;
+          const pColor = m.isCloud ? COLOR.terracotta : COLOR.slateBlue;
+
+          ctx.beginPath();
+          ctx.arc(px, py, pkt.size, 0, Math.PI * 2);
+          ctx.fillStyle = pColor;
+          ctx.globalAlpha = 0.25 + 0.65 * Math.sin(pkt.t * Math.PI);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(Math.max(gapStartX, px - 13), py);
+          ctx.strokeStyle = pColor;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < anim.returnPackets.length; i++) {
+          const rp = anim.returnPackets[i];
+          rp.t = (rp.t + dt * rp.speed) % 1;
+          const px = gapEndX - rp.t * gapSpan;
+          const py = linkY + 18 + rp.lane * 5;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = COLOR.plum;
+          ctx.globalAlpha = 0.25 + 0.52 * Math.sin(rp.t * Math.PI);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        if (m.isCloud) {
+          const midX = (gapStartX + gapEndX) / 2;
+          drawRoundedRect(midX - 74, linkY - 38, 148, 22, 11);
+          ctx.fillStyle = COLOR.terracottaWash;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(194,84,72,0.42)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = COLOR.terracotta;
+          ctx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('500 km Fiber +16 ms', midX, linkY - 23.5);
+        }
+
+        const rawLatOver = anim.mtpMs > 20.0;
+        const reprojFail = m.reprojectionFailure;
+        const waveCol = reprojFail
+          ? COLOR.terracotta
+          : (m.timewarpActive ? COLOR.ochre : (anim.mtpMs > 16 ? COLOR.ochre : COLOR.sage));
+        const samples = 72;
+
+        if (reprojFail) {
+          ctx.beginPath();
+          for (let sIdx = 0; sIdx <= samples; sIdx++) {
+            const u = sIdx / samples;
+            const wx = gapStartX + u * gapSpan;
+            const env = Math.sin(u * Math.PI);
+            const jitter = Math.sin(u * 36 + anim.phase * 17) * 5.2 + Math.cos(u * 18 - anim.phase * 10) * 3.2;
+            const wy = waveY + env * (Math.sin(u * Math.PI * 4 - anim.phase * 5.0) * 10 + jitter);
+            if (sIdx === 0) ctx.moveTo(wx + 5, wy + 2);
+            else ctx.lineTo(wx + 5, wy + 2);
+          }
+          ctx.strokeStyle = 'rgba(194,84,72,0.30)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        for (let sIdx = 0; sIdx <= samples; sIdx++) {
+          const u = sIdx / samples;
+          const wx = gapStartX + u * gapSpan;
+          const env = Math.sin(u * Math.PI);
+          const jitter = reprojFail ? Math.sin(u * 40 - anim.phase * 20) * 4.2 : 0;
+          const wy = waveY + env * (Math.sin(u * Math.PI * 3.5 - anim.phase * 4.4) * 9.5 + jitter);
+          if (sIdx === 0) ctx.moveTo(wx, wy);
+          else ctx.lineTo(wx, wy);
+        }
+        ctx.strokeStyle = waveCol;
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+
+        ctx.fillStyle = reprojFail ? COLOR.terracotta : (m.timewarpActive ? COLOR.ochre : COLOR.muted);
+        ctx.font = '500 10.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        const waveCaption = reprojFail
+          ? `Reprojection Failure · ${anim.mtpMs.toFixed(1)} ms (>20 ms)`
+          : (m.timewarpActive
+              ? `Onboard Timewarp Active · ${anim.mtpMs.toFixed(1)} ms`
+              : `In-Sync Response · ${anim.mtpMs.toFixed(1)} ms`);
+        ctx.fillText(waveCaption, (gapStartX + gapEndX) / 2, waveY + 27);
+
+        /* RIGHT DOMAIN: HEAD SILHOUETTE & CONCENTRIC COMFORT RINGS */
+        const headR = Math.min(45, ch * 0.142);
+        const thermalRatio = Math.min(1.45, anim.headMw / m.thermalCeilingMw);
+        const deliveryRatio = Math.min(1.45, anim.headMw / Math.max(0.1, m.deliveryCeilingMw));
+
+        const thermalCol = m.ceilingThermalPass ? (thermalRatio > 0.85 ? COLOR.ochre : COLOR.sage) : COLOR.terracotta;
+        const deliveryCol = m.ceilingDeliveryPass ? (deliveryRatio > 0.85 ? COLOR.ochre : COLOR.slateBlue) : COLOR.terracotta;
+
+        const outerR = headR + 29;
+        const innerR = headR + 17.5;
+        const arcStart = -Math.PI * 0.72;
+        const arcSweep = Math.PI * 1.44;
+
+        ctx.beginPath();
+        ctx.arc(headX, centerY, outerR, arcStart, arcStart + arcSweep);
+        ctx.strokeStyle = '#E5E2DA';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(headX, centerY, outerR, arcStart, arcStart + arcSweep * Math.min(1, thermalRatio));
+        ctx.strokeStyle = thermalCol;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(headX, centerY, innerR, arcStart, arcStart + arcSweep);
+        ctx.strokeStyle = '#ECE9E1';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(headX, centerY, innerR, arcStart, arcStart + arcSweep * Math.min(1, deliveryRatio));
+        ctx.strokeStyle = deliveryCol;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        const glowX = headX - headR * 0.08;
+        const glowY = centerY - headR * 0.18;
+        const sGlow = ctx.createRadialGradient(glowX, glowY, 4, glowX, glowY, headR * 1.1);
+        const gAlpha = Math.min(0.30, 0.07 + thermalRatio * 0.14);
+        sGlow.addColorStop(0, m.ceilingThermalPass ? `rgba(46,125,103,${gAlpha})` : `rgba(194,84,72,${gAlpha + 0.12})`);
+        sGlow.addColorStop(1, 'rgba(247,246,242,0)');
+        ctx.fillStyle = sGlow;
+        ctx.beginPath();
+        ctx.arc(glowX, glowY, headR * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(headX, centerY);
+        const sc = headR / 44;
+        ctx.scale(sc, sc);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(35, 38, 36, 0.07)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 4;
+        ctx.beginPath();
+        ctx.moveTo(4, -39);
+        ctx.bezierCurveTo(22, -39, 34, -26, 34, -8);
+        ctx.bezierCurveTo(34, 4, 28, 13, 21, 19);
+        ctx.bezierCurveTo(17, 23, 15, 31, 16, 41);
+        ctx.bezierCurveTo(8, 43, -2, 43, -9, 41);
+        ctx.bezierCurveTo(-9, 34, -10, 29, -12, 26);
+        ctx.bezierCurveTo(-16, 26, -21, 25.5, -24, 23.5);
+        ctx.bezierCurveTo(-26.5, 22, -27.5, 19.5, -26, 17);
+        ctx.bezierCurveTo(-25, 15.5, -27, 14, -27, 12.5);
+        ctx.bezierCurveTo(-27, 11, -25.5, 10.5, -26.5, 9);
+        ctx.bezierCurveTo(-27.5, 7.5, -27, 6, -26.5, 4.5);
+        ctx.bezierCurveTo(-26, 3.5, -27.5, 2.5, -30, 2);
+        ctx.bezierCurveTo(-33.5, 1.5, -34.5, -0.5, -33, -2.5);
+        ctx.bezierCurveTo(-31, -5.5, -28.5, -8, -26.5, -10.5);
+        ctx.bezierCurveTo(-26, -12.5, -27, -14.5, -26.5, -17);
+        ctx.bezierCurveTo(-25.5, -29, -14, -39, 4, -39);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = m.ceilingThermalPass ? '#B9B4A8' : COLOR.terracotta;
+        ctx.lineWidth = 1.55;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(6.5, -10.5);
+        ctx.bezierCurveTo(9, -13, 13.5, -11.5, 13.5, -6.5);
+        ctx.bezierCurveTo(13.5, -1.5, 11.5, 3, 8.5, 3.5);
+        ctx.bezierCurveTo(7, 3.5, 6, 2, 6.2, 0.5);
+        ctx.strokeStyle = '#D5D1C7';
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(8.5, -8);
+        ctx.bezierCurveTo(10.8, -7.5, 10.8, -3, 8.8, -1.5);
+        ctx.strokeStyle = '#E5E2DA';
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+
+        // Hardware BOM determines temple & frame geometry (not dynamic latency)
+        const hasSocBom = state.onboardTimewarpSoc;
+        const isRetinal = m.hd.isRetinal;
+
+        ctx.beginPath();
+        ctx.moveTo(-25.5, -10.5);
+        ctx.lineTo(7.5, -11.5);
+        ctx.quadraticCurveTo(12, -11.5, 14, -7.5);
+        ctx.strokeStyle = deliveryCol;
+        ctx.lineWidth = hasSocBom ? 3.2 : (isRetinal ? 1.7 : 2.5);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        if (hasSocBom) {
+          drawRoundedRect(-32.5, -16.2, 13.5, 11.8, 3.8);
+          ctx.fillStyle = m.timewarpActive ? 'rgba(194,84,72,0.16)' : 'rgba(59,110,140,0.14)';
+          ctx.fill();
+          ctx.strokeStyle = deliveryCol;
+          ctx.lineWidth = 1.55;
+          ctx.stroke();
+        } else if (isRetinal) {
+          drawRoundedRect(-31, -13.5, 8.5, 7.2, 2.6);
+          ctx.fillStyle = 'rgba(46,125,103,0.14)';
+          ctx.fill();
+          ctx.strokeStyle = deliveryCol;
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+        } else {
+          drawRoundedRect(-32, -14.8, 10.5, 9.6, 3.2);
+          ctx.fillStyle = 'rgba(59,110,140,0.16)';
+          ctx.fill();
+          ctx.strokeStyle = deliveryCol;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        if (isRetinal) {
+          ctx.beginPath();
+          ctx.moveTo(-26.5, -9.8);
+          ctx.lineTo(-19.5, -9.8);
+          ctx.strokeStyle = 'rgba(46,125,103,0.55)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(-19.2, -9.8, 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = COLOR.sage;
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = COLOR.muted;
+        ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Skin Warmth (Outer) · Power Limit (Inner)', headX, centerY - outerR - 14);
+
+        ctx.fillStyle = (!reprojFail && m.ceilingThermalPass && m.ceilingDeliveryPass) ? COLOR.sage : COLOR.terracotta;
+        ctx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+        const bottomHeadLabel = reprojFail
+          ? 'No Local Timewarp · Lag Breach'
+          : (m.timewarpActive
+              ? 'Onboard Timewarp SoC Active'
+              : `Micro-Battery Limit: ${m.deliveryCeilingMw.toFixed(0)} mW`);
+        ctx.fillText(bottomHeadLabel, headX, centerY + outerR + 18);
+
+        requestAnimationFrame(renderScene);
+      }
+
+      /* =====================================================================
+7. INTERACTIONS & FLOATING TOOLTIPS
+      ===================================================================== */
+      function bindEvents() {
+        // Detail Level Mode Switch (Progressive Disclosure)
+        $('mode-overview').addEventListener('click', () => {
+          state.detailMode = 'overview';
+          syncUI();
+        });
+        $('mode-engineering').addEventListener('click', () => {
+          state.detailMode = 'engineering';
+          syncUI();
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.preset;
+            if (!PRESETS[key]) return;
+            if (tweenHandle) cancelAnimationFrame(tweenHandle);
+            const currentMode = state.detailMode;
+            Object.assign(state, PRESETS[key]);
+            state.detailMode = currentMode;
+            state.activePreset = key;
+            syncUI();
+          });
+        });
+
+        // Inline Canvas Toggles
+        $('toggle-room').addEventListener('click', () => {
+          state.placement = 'room';
+          state.activePreset = null;
+          syncUI();
+        });
+        $('toggle-cloud').addEventListener('click', () => {
+          state.placement = 'cloud';
+          state.activePreset = null;
+          syncUI();
+        });
+
+        // Levers
+        document.querySelectorAll('.fidelity-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.fidelity = btn.dataset.fidelity;
+            state.activePreset = null;
+            syncUI();
+          });
+        });
+        document.querySelectorAll('.silicon-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.silicon = btn.dataset.silicon;
+            state.activePreset = null;
+            syncUI();
+          });
+        });
+        document.querySelectorAll('.head-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.head = btn.dataset.head;
+            state.activePreset = null;
+            syncUI();
+          });
+        });
+
+        // Minimalist Shared Floating Tooltip
+        const LEVER_TOOLTIPS = {
+          gpu: 'Excels at exact 3D geometry, but shuttling weights between memory and cores burns too much heat and fan noise for a quiet room.',
+          digital_cim: 'Runs neural math right inside fast digital SRAM—zero analog drift and strong near-term reliability, at higher silicon cost.',
+          analog_cim: 'Uses tiny electrical charges for ultra-low-heat spatial AI math, though pushing ADC precision past 8 bits hits a steep precision cliff.',
+          nvm_cim: 'Highest theoretical efficiency inside non-volatile memory, though keeping analog weights stable over years is still an open challenge.',
+          micro_oled: 'Familiar miniature screen behind optics—sharp and ready today, but glass lenses lose light and require a heavier 1.5g battery.',
+          retinal_cell: 'Scans safe micro-lasers directly onto the retina—slashing display power and eyewear weight, though eye-box alignment is tight.',
+        };
+
+        const tipEl = $('lever-tooltip');
+        const tipTextEl = $('lever-tooltip-text');
+        const tipArrowEl = $('lever-tooltip-arrow');
+        let tipTimer = null;
+        let activeTipTarget = null;
+
+        function positionTooltip(targetEl) {
+          const rect = targetEl.getBoundingClientRect();
+          const tipRect = tipEl.getBoundingClientRect();
+          const pad = 12;
+          const gap = 10;
+
+          const centerX = rect.left + rect.width / 2;
+          let left = centerX - tipRect.width / 2;
+          left = Math.max(pad, Math.min(window.innerWidth - tipRect.width - pad, left));
+
+          let top = rect.top - tipRect.height - gap;
+          let flipped = false;
+          if (top < pad) {
+            top = rect.bottom + gap;
+            flipped = true;
+          }
+
+          tipEl.style.left = `${Math.round(left)}px`;
+          tipEl.style.top = `${Math.round(top)}px`;
+          tipEl.classList.toggle('is-flipped', flipped);
+
+          const arrowX = Math.max(14, Math.min(tipRect.width - 14, centerX - left));
+          tipArrowEl.style.left = `${Math.round(arrowX)}px`;
+        }
+
+        function showTooltip(targetEl, key, immediate) {
+          const text = LEVER_TOOLTIPS[key];
+          if (!text) return;
+          if (tipTimer) clearTimeout(tipTimer);
+
+          const reveal = () => {
+            activeTipTarget = targetEl;
+            tipTextEl.textContent = text;
+            tipEl.setAttribute('aria-hidden', 'false');
+            positionTooltip(targetEl);
+            tipEl.classList.add('is-visible');
+          };
+
+          if (immediate) reveal();
+          else tipTimer = setTimeout(reveal, 160);
+        }
+
+        function hideTooltip() {
+          if (tipTimer) {
+            clearTimeout(tipTimer);
+            tipTimer = null;
+          }
+          activeTipTarget = null;
+          tipEl.classList.remove('is-visible');
+          tipEl.setAttribute('aria-hidden', 'true');
+        }
+
+        document.querySelectorAll('.silicon-btn, .head-btn').forEach((btn) => {
+          const key = btn.dataset.silicon || btn.dataset.head;
+          if (!LEVER_TOOLTIPS[key]) return;
+          btn.setAttribute('aria-describedby', 'lever-tooltip');
+          btn.addEventListener('mouseenter', () => showTooltip(btn, key, false));
+          btn.addEventListener('mouseleave', hideTooltip);
+          btn.addEventListener('focus', () => showTooltip(btn, key, true));
+          btn.addEventListener('blur', hideTooltip);
+        });
+
+        window.addEventListener('scroll', hideTooltip, { passive: true });
+        window.addEventListener('resize', () => {
+          resizeCanvas();
+          if (activeTipTarget) positionTooltip(activeTipTarget);
+        });
+
+        // Solve Bottleneck Actions
+        $('solve-bottleneck-btn').addEventListener('click', applySmoothFix);
+        $('apply-fix-btn').addEventListener('click', applySmoothFix);
+
+        // System-2 Drawer Toggle
+        const openDrawer = () => {
+          $('drawer-backdrop').classList.remove('opacity-0', 'pointer-events-none');
+          $('audit-drawer').classList.remove('translate-x-full');
+        };
+        const closeDrawer = () => {
+          $('drawer-backdrop').classList.add('opacity-0', 'pointer-events-none');
+          $('audit-drawer').classList.add('translate-x-full');
+        };
+        $('open-drawer-btn').addEventListener('click', openDrawer);
+        $('close-drawer-btn').addEventListener('click', closeDrawer);
+        $('drawer-backdrop').addEventListener('click', closeDrawer);
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeDrawer();
+        });
+
+        // Reset Lab Defaults
+        $('reset-lab-btn').addEventListener('click', () => {
+          Object.assign(state, LAB_DEFAULTS);
+          syncUI();
+        });
+
+        // Hardware BOM Toggle: Onboard Local Timewarp SoC
+        $('toggle-timewarp-soc').addEventListener('click', () => {
+          state.onboardTimewarpSoc = !state.onboardTimewarpSoc;
+          state.activePreset = null;
+          syncUI();
+        });
+
+        // Lab Stress-Test Sliders
+        $('slider-compression').addEventListener('input', (e) => {
+          state.compressionRatio = parseInt(e.target.value, 10);
+          state.activePreset = null;
+          syncUI();
+        });
+        $('slider-rx-pj').addEventListener('input', (e) => {
+          state.rxPjPerBit = parseFloat(e.target.value);
+          state.activePreset = null;
+          syncUI();
+        });
+        $('slider-retinal-mw').addEventListener('input', (e) => {
+          state.retinalLaserMw = parseFloat(e.target.value);
+          state.activePreset = null;
+          syncUI();
+        });
+        $('slider-adc-bits').addEventListener('input', (e) => {
+          state.adcBits = parseInt(e.target.value, 10);
+          state.activePreset = null;
+          syncUI();
+        });
+        $('slider-nonmac').addEventListener('input', (e) => {
+          state.nonMacFraction = parseInt(e.target.value, 10) / 100;
+          state.activePreset = null;
+          syncUI();
+        });
+      }
+
+      /* =====================================================================
+8. BOOTSTRAP ON WINDOW LOAD
+      ===================================================================== */
+      window.onload = function () {
+        resizeCanvas();
+        bindEvents();
+        syncUI();
+        requestAnimationFrame(renderScene);
+      };
+    })();
+  </script>
+</body>
+</html>
